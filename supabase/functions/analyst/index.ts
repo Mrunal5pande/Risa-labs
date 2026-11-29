@@ -27,7 +27,14 @@ async function loadWorld(): Promise<World> {
 const r0 = (x: number | null | undefined) => x === null || x === undefined || !isFinite(x) ? null : Math.round(x)
 const r3 = (x: number | null | undefined) => x === null || x === undefined || !isFinite(x) ? null : Math.round(x * 1000) / 1000
 
+const SNAP_CACHE = new WeakMap<World, Map<string, Snapshot>>()
 function snapFor(w: World, editionId: string, asOf: string, campaignIds?: string[]) {
+  const k = `${editionId}|${asOf}|${(campaignIds || []).join(',')}`
+  let m = SNAP_CACHE.get(w); if (!m) { m = new Map(); SNAP_CACHE.set(w, m) }
+  const hit = m.get(k); if (hit) return hit
+  const s = snapRaw(w, editionId, asOf, campaignIds); m.set(k, s); return s
+}
+function snapRaw(w: World, editionId: string, asOf: string, campaignIds?: string[]) {
   const ed = w.editions.find(e => e.id === editionId); if (!ed) throw new Error(`Unknown edition ${editionId}. Valid: ${w.editions.map(e => e.id).join(', ')}`)
   return snapshot({ edition: ed, campaigns: w.campaigns, facts: w.facts, targets: w.targets, asOf, filters: { campaignIds } })
 }
@@ -250,7 +257,9 @@ async function gemini(model: string, body: unknown, key: string) {
 async function chat(req: any) {
   const key = Deno.env.get('GEMINI_API_KEY')
   if (!key) return { error: 'missing_key', reply: 'The AI analyst is not configured yet: add a GEMINI_API_KEY secret to the Supabase project (Edge Functions → Secrets). The dashboard itself works without it.' }
+  const tl = performance.now()
   const w = await loadWorld()
+  console.log(`loadWorld ${Math.round(performance.now() - tl)}ms facts ${w.facts.length}`)
   const editionId = req.edition_id || 'MUM27'
   const asOf = req.as_of || w.editions.find(e => e.id === editionId)?.demo_today || '2025-04-20'
   const contents: any[] = (req.messages || []).slice(-16).map((m: any) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content).slice(0, 8000) }] }))
@@ -259,7 +268,9 @@ async function chat(req: any) {
   let model = MODELS[0], lastErr = ''
   for (let step = 0; step < 10; step++) {
     const body = { systemInstruction: { parts: [{ text: systemPrompt(w, editionId, asOf) }] }, contents, tools: [{ functionDeclarations: TOOLS }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } }
+    const t0 = Date.now()
     let res = await gemini(model, body, key)
+    console.log(`step ${step} model ${model} status ${res.status} ${Date.now() - t0}ms`)
     if (!res.ok && (res.status === 404 || res.status === 400 && /not found|not supported/i.test(JSON.stringify(res.body)))) {
       for (const m of MODELS.filter(x => x !== model)) { res = await gemini(m, body, key); if (res.ok) { model = m; break } }
     }
@@ -276,7 +287,9 @@ async function chat(req: any) {
     for (const c of calls) {
       const { name, args } = c.functionCall
       let result: any
+      const t1 = performance.now()
       try { result = await runTool(name, args || {}, ctx) } catch (e) { result = { error: String((e as Error).message || e) } }
+      console.log(`tool ${name} ${Math.round(performance.now() - t1)}ms`)
       trace.push({ tool: name, args: args || {}, result })
       responses.push({ functionResponse: { name, response: { result } } })
     }
