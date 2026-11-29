@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "./";
 
 /* Restrained analytical palette: neutral ink scale, one indigo primary, three semantic colours used only for status. */
 @theme {
