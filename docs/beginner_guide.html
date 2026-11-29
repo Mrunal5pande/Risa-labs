@@ -226,7 +226,7 @@ a { color: #3a37b5; text-decoration: none; }
 </tbody>
 </table>
 <p><strong>In plain words:</strong> the festival didn't fail because too few people heard about it. It failed because money went to channels whose sign-ups didn't come, and nobody reminded early sign-ups to come. (These causes overlap, so you can't simply add the numbers up.)</p>
-<p>The app shows this as a card on the 2025 Overview, and the AI can explain it.</p>
+<p>The app shows this as a card on the 2025 Home page, and the AI can explain it.</p>
 <h1>Part 5: The city, Mumbai</h1>
 <p>We chose Mumbai and backed it with researched facts:</p>
 <ul>
@@ -341,8 +341,8 @@ a { color: #3a37b5; text-decoration: none; }
 <li>offers <strong>one-tap "Continue with Google" or "Continue with WhatsApp"</strong>, so no typing of name, email or phone;</li>
 <li>asks only <strong>4 things instead of 9</strong>: name, phone, college and year.</li>
 </ul>
-<p>We built it as a working <strong>prototype</strong> inside the app (the "Sign-up form (prototype)" page). It randomly shows either the old 9-field form (A) or the new short form (B), and counts how many people start and finish each. That is called an <strong>A/B test</strong>. It never saves what you type, only anonymous counts.</p>
-<p><strong>Result of the pilot week (simulated):</strong> the old form 50.7% finished, the new form 66.1%, <strong>15.5 points better</strong>. Using it for everyone from now on would add about <strong>107 attendees</strong>. We don't count this in the 2,650 target until it's proven with real traffic.</p>
+<p>We built it as a working <strong>prototype</strong> inside the app (the "Sign-up form (prototype)" page). It randomly shows either a typical long (assumed) form (A) or the new short form (B), and counts how many people start and finish each. That is called an <strong>A/B test</strong>. It never saves what you type, only anonymous counts.</p>
+<p><strong>Result of the pilot week (simulated):</strong> the long form (assumed) 50.7% finished, the new form 66.1%, <strong>15.5 points better</strong>. Using it for everyone from now on would add about <strong>107 attendees</strong>. We don't count this in the 2,650 target until it's proven with real traffic.</p>
 <h2>Slide 3: How will we know it's working?</h2>
 <p>Each bet has a <strong>pre-decided rule</strong>: a number that says "scale this up" and a number that says "stop this". For example, for referrals:</p>
 <ul>
@@ -387,8 +387,8 @@ a { color: #3a37b5; text-decoration: none; }
 <tr>
 <td>Short sign-up form</td>
 <td>Share using one-tap sign-in</td>
-<td style="text-align: right;">≥ 5 points better than the old form</td>
-<td style="text-align: right;">Worse than the old form</td>
+<td style="text-align: right;">≥ 5 points better than the long form</td>
+<td style="text-align: right;">Worse than the long form</td>
 </tr>
 <tr>
 <td>Paid retargeting</td>
@@ -407,12 +407,21 @@ a { color: #3a37b5; text-decoration: none; }
 <p><strong>The loop:</strong> measure → detect a problem → diagnose why → decide what to do → verify it changed. This loop is built into the product.</p>
 <h1>Part 7: The product we built (Growth Command Centre)</h1>
 <p>It's a real website: <strong>https://mrunal5pande.github.io/Risa-labs/</strong></p>
+<p><strong>First, pick who you are.</strong> Opening the app shows "Who are you today?". Different people need different screens, so each person gets their own start page and buttons (there is no password; it's a demo):</p>
+<ul>
+<li><strong>Mrunal, marketing head:</strong> starts on <strong>Home</strong>, with a strip of "decisions waiting" at the top. Can do everything.</li>
+<li><strong>Meera, Arjun, Nisha, Dev, coordinators:</strong> start on <strong>My work</strong>: only their own campaigns, tasks and alerts, plus a grid to log today's numbers.</li>
+<li><strong>Kavya, finance:</strong> starts on <strong>Budget</strong> (spend vs plan, cost per attendee, export for accounts).</li>
+<li><strong>Rohan, venue and operations:</strong> starts on <strong>Event operations</strong> (how many people per day and per entry slot vs the 2,600 limit).</li>
+<li><strong>Festival director:</strong> a one-page read-only <strong>Status summary</strong> and the weekly report.</li>
+</ul>
+<p>You can switch person any time from your initials in the top-right corner.</p>
 <p>At the top you can switch between two "editions":</p>
 <ul>
-<li><strong>2025 · historical:</strong> the real data RISA gave us. It <strong>cannot be edited</strong>; the database blocks any change.</li>
-<li><strong>Mumbai 2027 · live:</strong> our plan, with <strong>simulated</strong> data up to a pretend "today" of 24 Jan 2027, so you can see what running a live campaign looks like.</li>
+<li><strong>2025 · final, read-only:</strong> the real data RISA gave us. It <strong>cannot be edited</strong>; the database blocks any change.</li>
+<li><strong>Mumbai 2027 · live plan:</strong> our plan, with <strong>simulated</strong> data up to a pretend "today" of 24 Jan 2027, so you can see what running a live campaign looks like.</li>
 </ul>
-<p>There's also an <strong>"as of" date</strong> at the top. Change it to go back in time and see what the team would have seen on that day, without "knowing the future".</p>
+<p>There's also a <strong>"Data up to end of" date</strong> at the top. Change it to go back in time and see what the team would have seen on that day, without "knowing the future". The bell is an <strong>inbox</strong>: in a real setup these alerts would also go out by email or WhatsApp; here they stay in the app.</p>
 <p><strong>The pages:</strong></p>
 <table>
 <thead>
@@ -423,36 +432,44 @@ a { color: #3a37b5; text-decoration: none; }
 </thead>
 <tbody>
 <tr>
-<td>Overview</td>
-<td>The headline view: main number (projected attendees vs goal), registrations vs plan, budget spent, a "Needs attention" list of warnings, the funnel, a campaign ranking, a confirmation health chart, and upcoming tasks</td>
+<td>Home</td>
+<td>The headline view: decisions waiting, this week in brief, expected attendees vs goal, sign-ups vs plan, budget, "Needs attention" alerts you can assign, snooze or close, the funnel, a campaign ranking and confirmation health</td>
 </tr>
 <tr>
-<td>Growth analytics</td>
-<td>The deeper analysis. Filter by campaign, channel, status or date, and every chart updates. Shows the biggest bottleneck, weekly trends, a sortable comparison table, money spent vs results, and a forecast</td>
+<td>My work</td>
+<td>A coordinator's own page: today's checklist, a quick grid to log results, their campaigns, alerts and tasks</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>The deeper analysis in tabs (overview, acquisition, sign-up form, show-up, forecast). Filter by campaign, channel, status or date, and every chart updates</td>
 </tr>
 <tr>
 <td>Campaigns</td>
-<td>Create, edit and delete campaigns, change their status, set budgets and targets. Click one for details, notes, change history, and a "Log results" button to type in daily numbers</td>
+<td>One table to switch campaigns on or off, edit owners and budgets (then "Review and publish"), automated rules that watch the guardrails, and a detail page per campaign with daily results, notes and the ambassador leaderboard</td>
 </tr>
 <tr>
 <td>Tasks</td>
-<td>A to-do list with owner, priority, due date and dependencies. Views for all / mine / overdue / next 7 days / completed. Tasks created by the AI are labelled "AI"</td>
+<td>A to-do list, a board and a timeline, with owner, priority, due date, dependencies and comments. Tasks show where they came from (an alert, an experiment, the AI)</td>
 </tr>
 <tr>
 <td>Experiments</td>
-<td>Each bet's rule shown as a gauge (red / yellow / green) with the current value and a verdict: Scale, Hold, Stop, or Not enough data. "Record decision" logs what you decided and why</td>
+<td>Each bet's rule shown as a gauge (red / yellow / green) with the current value and a verdict: Scale, Hold, Stop, or Not enough data. "Record decision" logs who decided, when and why</td>
 </tr>
 <tr>
-<td>AI Growth Analyst</td>
-<td>The chatbot (explained in Part 8)</td>
+<td>AI analyst</td>
+<td>The chatbot (explained in Part 8). The question box is at the top of the page</td>
+</tr>
+<tr>
+<td>Budget, Event operations, Status summary, Weekly report</td>
+<td>The pages for finance, the venue team and leadership. The weekly report can be presented full-screen or saved as a PDF</td>
 </tr>
 <tr>
 <td>Data &amp; settings</td>
-<td>Where each number comes from, how the data was cleaned, definitions of every metric, assumptions, a log of all changes, and a "Reset demo" button that restores the original data</td>
+<td>Targets, team and rules; where each number comes from; definitions; a log of all changes (with undo); and a "Reset demo" button</td>
 </tr>
 <tr>
 <td>Sign-up form (prototype)</td>
-<td>The registration page a student would see, with the old and the new form, feeding the A/B test</td>
+<td>The registration page a student would see: version A (a typical long form, assumed, since the 2025 form design isn't in the data) and the short version B, feeding the A/B test</td>
 </tr>
 </tbody>
 </table>
@@ -592,20 +609,22 @@ a { color: #3a37b5; text-decoration: none; }
 <li>All data is fake (RISA's), and the Mumbai in-progress numbers are simulated by us.</li>
 <li>The biggest assumption is the show-up boost from the Show-up Engine.</li>
 <li>"Which campaign gets credit" is based on first contact. That shows association, not proof that the campaign <em>caused</em> the visit.</li>
-<li>Anyone with the link can edit the Mumbai data, which is why there's a Reset button.</li>
+<li>Anyone with the link can edit the Mumbai data, which is why there's a Reset button. Picking a person only changes the screen, not what the database allows.</li>
+<li>Nothing is emailed or sent on WhatsApp; the in-app inbox shows what would be sent.</li>
 <li>The AI depends on Gemini being available.</li>
 <li>The one-tap Google and WhatsApp buttons are simulated in the prototype; a real launch would plug in Google sign-in and a WhatsApp verification service.</li>
 <li>The form pilot week is simulated. The ambassador pay estimate assumes how results spread across ambassadors.</li>
 </ul>
 <h1>Part 12: How to demo it in an interview</h1>
 <ol>
-<li>Open the <strong>Overview</strong> and say: "Registrations are on plan, but projected attendees are 83% of goal. Something is wrong with quality, not volume."</li>
+<li>Pick <strong>Mrunal (marketing head)</strong> on the sign-in screen. On <strong>Home</strong>, point at the decisions strip, then say: "Registrations are on plan, but projected attendees are 83% of goal. Something is wrong with quality, not volume."</li>
 <li>Open <strong>Analytics</strong> and say: "The bottleneck is confirmation: 62% in the last 7 days versus a 95.8% baseline."</li>
 <li>Open the <strong>AI Analyst</strong> and ask the bottleneck question. It finds the WhatsApp change and proposes a task. Click <strong>Confirm</strong>.</li>
 <li>Open <strong>Tasks</strong> and show the new AI task.</li>
 <li>Open <strong>Experiments</strong> and say: "Referrals hit their scale rule; paid ads hit their stop rule; the short sign-up form hit its scale rule."</li>
-<li>Open <strong>Sign-up form (prototype)</strong> and show the old form versus the 2-step one-tap form. Then open <strong>Campus Ambassadors (rail corridors)</strong> and type 30 into the pay calculator.</li>
+<li>Open <strong>Sign-up form (prototype)</strong> and show the long form (assumed) versus the 2-step one-tap form. Then open <strong>Campus Ambassadors (rail corridors)</strong> and type 30 into the pay calculator.</li>
 <li>Switch to <strong>2025</strong> and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals. And here's the root cause of the miss."</li>
+<li>Switch user to <strong>Meera</strong> to show a coordinator's page, and to <strong>Kavya</strong> for the finance view.</li>
 <li>Afterwards, click <strong>Reset demo</strong> under Data &amp; settings.</li>
 </ol>
 <p><strong>Links</strong></p>

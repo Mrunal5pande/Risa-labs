@@ -6,7 +6,7 @@ import { cls } from '../lib/format'
 
 /**
  * Prototype of the CampusFest Mumbai 2027 sign-up page, used for experiment X6 (bet B2).
- * A = the old 9-field single-page form. B = two steps, one-tap Google / WhatsApp sign-in, a progress indicator and 4 fields.
+ * A = a typical long single-page form (assumed; the 2025 form design is not in the data). B = two steps, one-tap Google / WhatsApp sign-in, a progress indicator and 4 fields.
  * Nothing typed here is stored. Only anonymous steps (view, start, step2, complete) and the sign-in method are recorded.
  */
 type Variant = 'A' | 'B'
@@ -38,6 +38,9 @@ export default function Register() {
   useEffect(() => { logged.current = new Set(); log('view') }, [session, variant]) // eslint-disable-line react-hooks/exhaustive-deps
   const switchTo = (v: Variant) => { try { sessionStorage.setItem('formVariant', v) } catch { /* ignore */ } setVariant(v); setSession(newSession()) }
   const done = () => { s.reload(['formEvents']) }
+  const [lang, setLang] = useState<Lang>(() => (new URLSearchParams(location.hash.split('?')[1] || '').get('lang') as Lang) || 'en')
+  const refCode = new URLSearchParams(location.hash.split('?')[1] || '').get('ref')
+  const inviter = refCode ? s.ambassadors.find(a => a.code.toUpperCase() === refCode.toUpperCase()) : undefined
 
   return <div className="min-h-screen bg-ink-50">
     <div className="bg-ink-900 text-white text-[12px]">
@@ -45,7 +48,8 @@ export default function Register() {
         <a href="#/analytics" className="inline-flex items-center gap-1 font-medium hover:underline"><ArrowLeft size={13} />Back to the dashboard</a>
         <span className="text-white/75 inline-flex items-center gap-1"><Info size={13} />Prototype for experiment X6. Nothing you type is saved: only anonymous steps (viewed, started, finished) are counted.</span>
         <span className="ml-auto inline-flex items-center gap-1.5">Showing
-          {(['A', 'B'] as const).map(v => <button key={v} onClick={() => switchTo(v)} className={cls('px-2 py-0.5 rounded font-medium', variant === v ? 'bg-white text-ink-900' : 'bg-white/10 hover:bg-white/20')}>{v === 'A' ? 'A · old form' : 'B · short form'}</button>)}
+          {(['A', 'B'] as const).map(v => <button key={v} onClick={() => switchTo(v)} className={cls('px-2 py-0.5 rounded font-medium', variant === v ? 'bg-white text-ink-900' : 'bg-white/10 hover:bg-white/20')} title={v === 'A' ? 'The 2025 form design is not in the data; this long form is an assumed stand-in.' : undefined}>{v === 'A' ? 'A · typical long form (assumed)' : 'B · short form'}</button>)}
+          {variant === 'B' && <select value={lang} onChange={e => setLang(e.target.value as Lang)} className="ml-2 bg-white/10 rounded px-1.5 py-0.5 text-white" aria-label="Language"><option value="en" className="text-ink-900">English</option><option value="hi" className="text-ink-900">हिंदी</option><option value="mr" className="text-ink-900">मराठी</option></select>}
         </span>
       </div>
     </div>
@@ -59,7 +63,8 @@ export default function Register() {
         </ul>
       </div>
       <div className="bg-white rounded-xl border border-line shadow-sm p-5 md:p-7">
-        {variant === 'B' ? <ShortForm key={session} log={log} onDone={done} /> : <OldForm key={session} log={log} onDone={done} />}
+        {inviter && <div className="mb-4 rounded-md bg-brand-50 text-brand-900 text-[13px] px-3 py-2">Invited by <b>{inviter.name.split(' ')[0]}</b> from {inviter.college.replace(/ \(.*\)/, '')}</div>}
+        {variant === 'B' ? <ShortForm key={session + lang} log={log} onDone={done} lang={lang} college={inviter?.college.replace(/ \(.*\)/, '')} /> : <OldForm key={session} log={log} onDone={done} />}
       </div>
     </div>
   </div>
@@ -78,11 +83,19 @@ const label = 'block text-[13px] font-medium text-ink-700 mb-1'
 const field = 'w-full h-10 rounded-md border border-line px-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500'
 const primary = 'w-full h-11 rounded-md bg-brand-700 text-white font-semibold text-[14px] hover:bg-brand-800 disabled:opacity-50'
 
-function ShortForm({ log, onDone }: { log: (s: Step, m?: string) => void; onDone: () => void }) {
+type Lang = 'en' | 'hi' | 'mr'
+const T: Record<Lang, Record<string, string>> = {
+  en: { title: 'Get your free pass', google: 'Continue with Google', whatsapp: 'Continue with WhatsApp', or: 'or use your phone number', name: 'Full name', phone: 'Mobile number', cont: 'Continue', last: 'One last step', college: 'College', collegePh: 'Start typing your college', year: 'Year', register: 'Register free', back: 'Back', errName: 'Please enter your name.', errPhone: 'Mobile number needs 10 digits, starting with 6–9.', errCollege: 'Please choose your college.', errYear: 'Please choose your year.', hi: 'Hi' },
+  hi: { title: 'अपना मुफ़्त पास पाएँ', google: 'Google से जारी रखें', whatsapp: 'WhatsApp से जारी रखें', or: 'या अपना फ़ोन नंबर डालें', name: 'पूरा नाम', phone: 'मोबाइल नंबर', cont: 'आगे बढ़ें', last: 'बस एक आख़िरी कदम', college: 'कॉलेज', collegePh: 'अपने कॉलेज का नाम लिखें', year: 'वर्ष', register: 'मुफ़्त रजिस्टर करें', back: 'वापस', errName: 'कृपया अपना नाम लिखें।', errPhone: 'मोबाइल नंबर 10 अंकों का होना चाहिए।', errCollege: 'कृपया अपना कॉलेज चुनें।', errYear: 'कृपया अपना वर्ष चुनें।', hi: 'नमस्ते' },
+  mr: { title: 'तुमचा मोफत पास मिळवा', google: 'Google ने पुढे जा', whatsapp: 'WhatsApp ने पुढे जा', or: 'किंवा तुमचा फोन नंबर वापरा', name: 'पूर्ण नाव', phone: 'मोबाईल नंबर', cont: 'पुढे जा', last: 'शेवटची एक पायरी', college: 'कॉलेज', collegePh: 'तुमच्या कॉलेजचे नाव लिहा', year: 'वर्ष', register: 'मोफत नोंदणी करा', back: 'मागे', errName: 'कृपया तुमचे नाव लिहा.', errPhone: 'मोबाईल नंबर 10 अंकी असावा.', errCollege: 'कृपया तुमचे कॉलेज निवडा.', errYear: 'कृपया तुमचे वर्ष निवडा.', hi: 'नमस्कार' },
+}
+function ShortForm({ log, onDone, lang = 'en', college: preCollege }: { log: (s: Step, m?: string) => void; onDone: () => void; lang?: Lang; college?: string }) {
+  const t = T[lang]
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [method, setMethod] = useState<'google' | 'whatsapp' | 'manual'>('manual')
   const [name, setName] = useState(''); const [phone, setPhone] = useState('')
-  const [college, setCollege] = useState(''); const [year, setYear] = useState('')
+  const [college, setCollege] = useState(preCollege || ''); const [year, setYear] = useState('')
   const [err, setErr] = useState('')
   const [note, setNote] = useState('')
   const oneTap = (m: 'google' | 'whatsapp') => {
@@ -91,41 +104,41 @@ function ShortForm({ log, onDone }: { log: (s: Step, m?: string) => void; onDone
     log('step2', m); setStep(2)
   }
   const next = () => {
-    if (name.trim().length < 2) return setErr('Please enter your name.')
-    if (!phoneOk(phone)) return setErr('Please enter a 10-digit Indian mobile number.')
+    if (name.trim().length < 2) return setErr(t.errName)
+    if (!phoneOk(phone)) return setErr(t.errPhone)
     setErr(''); log('step2', 'manual'); setStep(2)
   }
   const submit = () => {
-    if (!college.trim()) return setErr('Please choose your college.')
-    if (!year) return setErr('Please choose your year.')
+    if (!college.trim()) return setErr(t.errCollege)
+    if (!year) return setErr(t.errYear)
     setErr(''); log('complete', method); setStep(3); onDone()
   }
   if (step === 3) return <><Progress step={3} /><Confirmation name={name} via={method} /></>
   return <>
     <Progress step={step} />
     {step === 1 ? <>
-      <h2 className="text-xl font-semibold text-ink-900">Get your free pass</h2>
+      <h2 className="text-xl font-semibold text-ink-900">{t.title}</h2>
       <div className="mt-4 space-y-2.5">
-        <button onClick={() => oneTap('google')} className="w-full h-11 rounded-md border border-line bg-white hover:bg-ink-50 font-medium text-[14px] inline-flex items-center justify-center gap-2"><Mail size={17} className="text-brand-700" />Continue with Google</button>
-        <button onClick={() => oneTap('whatsapp')} className="w-full h-11 rounded-md bg-[#1f8f4e] hover:bg-[#1a7a43] text-white font-medium text-[14px] inline-flex items-center justify-center gap-2"><MessageCircle size={17} />Continue with WhatsApp</button>
+        <button onClick={() => oneTap('google')} className="w-full h-11 rounded-md border border-line bg-white hover:bg-ink-50 font-medium text-[14px] inline-flex items-center justify-center gap-2"><Mail size={17} className="text-brand-700" />{t.google}</button>
+        <button onClick={() => oneTap('whatsapp')} className="w-full h-11 rounded-md bg-[#1f8f4e] hover:bg-[#1a7a43] text-white font-medium text-[14px] inline-flex items-center justify-center gap-2"><MessageCircle size={17} />{t.whatsapp}</button>
       </div>
-      <div className="flex items-center gap-3 my-5 text-[12px] text-ink-500"><div className="h-px bg-line flex-1" />or use your phone number<div className="h-px bg-line flex-1" /></div>
+      <div className="flex items-center gap-3 my-5 text-[12px] text-ink-500"><div className="h-px bg-line flex-1" />{t.or}<div className="h-px bg-line flex-1" /></div>
       <div className="space-y-3">
-        <div><label className={label} htmlFor="b-name">Full name</label><input id="b-name" className={field} value={name} autoComplete="name" onFocus={() => log('start')} onChange={e => setName(e.target.value)} /></div>
-        <div><label className={label} htmlFor="b-phone">Mobile number</label><div className="flex"><span className="h-10 px-3 inline-flex items-center rounded-l-md border border-r-0 border-line bg-ink-50 text-[14px] text-ink-600"><Phone size={14} className="mr-1" />+91</span><input id="b-phone" inputMode="numeric" autoComplete="tel-national" className={cls(field, 'rounded-l-none')} value={phone} onFocus={() => log('start')} onChange={e => setPhone(e.target.value)} placeholder="98xxxxxxxx" /></div></div>
+        <div><label className={label} htmlFor="b-name">{t.name}</label><input id="b-name" className={cls(field, touched.name && name.trim().length < 2 && 'border-bad-600')} value={name} autoComplete="name" onFocus={() => log('start')} onBlur={() => setTouched(x => ({ ...x, name: true }))} onChange={e => setName(e.target.value)} />{touched.name && name.trim().length < 2 && <p className="text-[12px] text-bad-700 mt-1">{t.errName}</p>}</div>
+        <div><label className={label} htmlFor="b-phone">{t.phone}</label><div className="flex"><span className="h-10 px-3 inline-flex items-center rounded-l-md border border-r-0 border-line bg-ink-50 text-[14px] text-ink-600"><Phone size={14} className="mr-1" />+91</span><input id="b-phone" inputMode="numeric" autoComplete="tel-national" className={cls(field, 'rounded-l-none')} value={phone} onFocus={() => log('start')} onBlur={() => setTouched(x => ({ ...x, phone: true }))} onChange={e => setPhone(e.target.value.replace(/[^\d\s]/g, ''))} placeholder="98xxxxxxxx" maxLength={12} /></div>{(touched.phone || phone.replace(/\D/g, '').length >= 10) && phone && !phoneOk(phone) && <p className="text-[12px] text-bad-700 mt-1">{t.errPhone}</p>}{phoneOk(phone) && <p className="text-[12px] text-good-700 mt-1">✓</p>}</div>
       </div>
       {err && <p className="text-[13px] text-bad-700 mt-3" role="alert">{err}</p>}
-      <button className={cls(primary, 'mt-5')} onClick={next}>Continue</button>
+      <div className="sticky bottom-0 bg-white pt-2 pb-1 sm:static sm:pt-0"><button className={cls(primary, 'mt-3')} onClick={next}>{t.cont}</button></div>
     </> : <>
-      <h2 className="text-xl font-semibold text-ink-900">{name ? `Hi ${name.split(' ')[0]}, one last step` : 'One last step'}</h2>
+      <h2 className="text-xl font-semibold text-ink-900">{name ? `${t.hi} ${name.split(' ')[0]}, ${t.last.toLowerCase()}` : t.last}</h2>
       {note && <p className="text-[12px] text-ink-500 mt-1.5 bg-ink-50 rounded px-2 py-1.5">{note}</p>}
       <div className="space-y-3 mt-4">
-        <div><label className={label} htmlFor="b-college">College</label><input id="b-college" list="colleges" className={field} value={college} onChange={e => setCollege(e.target.value)} placeholder="Start typing your college" /><datalist id="colleges">{COLLEGES.map(c => <option key={c} value={c} />)}</datalist></div>
-        <div><span className={label}>Year</span><div className="grid grid-cols-4 gap-2">{['1st', '2nd', '3rd', 'Final / PG'].map(y => <button key={y} type="button" onClick={() => setYear(y)} className={cls('h-10 rounded-md border text-[13px] font-medium', year === y ? 'bg-brand-700 border-brand-700 text-white' : 'border-line hover:bg-ink-50')}>{y}</button>)}</div></div>
+        <div><label className={label} htmlFor="b-college">{t.college}</label><input id="b-college" list="colleges" className={field} value={college} onChange={e => setCollege(e.target.value)} placeholder={t.collegePh} /><datalist id="colleges">{COLLEGES.map(c => <option key={c} value={c} />)}</datalist></div>
+        <div><span className={label}>{t.year}</span><div className="grid grid-cols-4 gap-2">{['1st', '2nd', '3rd', 'Final / PG'].map(y => <button key={y} type="button" onClick={() => setYear(y)} className={cls('h-10 rounded-md border text-[13px] font-medium', year === y ? 'bg-brand-700 border-brand-700 text-white' : 'border-line hover:bg-ink-50')}>{y}</button>)}</div></div>
       </div>
       {err && <p className="text-[13px] text-bad-700 mt-3" role="alert">{err}</p>}
-      <button className={cls(primary, 'mt-5')} onClick={submit}>Register free</button>
-      <button className="w-full text-[13px] text-ink-500 mt-3 hover:text-ink-800" onClick={() => { setStep(1); setErr('') }}>Back</button>
+      <div className="sticky bottom-0 bg-white pt-2 pb-1 sm:static sm:pt-0"><button className={cls(primary, 'mt-3')} onClick={submit}>{t.register}</button></div>
+      <button className="w-full text-[13px] text-ink-500 mt-3 hover:text-ink-800" onClick={() => { setStep(1); setErr('') }}>{t.back}</button>
     </>}
     <p className="text-[11px] text-ink-500 mt-5 inline-flex items-start gap-1.5"><ShieldCheck size={13} className="mt-px shrink-0" />We only use your details to send your pass and event updates. You can opt out at any time.</p>
   </>

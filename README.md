@@ -25,7 +25,7 @@ The plan for **CampusFest Mumbai 2027** keeps the ₹3.0L budget and moves money
 
 The **Growth Command Centre** is the product the team would run the campaign from:
 - Analytics computed live from a daily fact table, including the sign-up form funnel (half of 2025's form starts were abandoned).
-- A working **sign-up form prototype** (old 9-field form vs a short form with one-tap Google/WhatsApp sign-in and a progress bar) that feeds a live A/B test (experiment X6) without storing any personal data.
+- A working **sign-up form prototype** (a typical long form (assumed; the 2025 form design is not in the data) vs a short form with one-tap Google/WhatsApp sign-in and a progress bar) that feeds a live A/B test (experiment X6) without storing any personal data.
 - **Slab-based ambassador pay** (₹30 / ₹40 / ₹55 per verified attendee), with a payout calculator on the campaign page.
 - Campaign, task and experiment management with persistent edits.
 - An AI analyst that answers only from tool calls on the same metric engine, finds causes, and proposes actions that a human confirms. Each confirmed action is then written to the database and verified.
@@ -119,7 +119,7 @@ Ambassadors are paid only for **verified attendees** (a check-in, not a sign-up)
 - then college (type-ahead) and year (tap a button): **4 fields instead of 9**;
 - the confirmation screen asks for the WhatsApp "YES" and shows the referral link, connecting the form to B2 confirmation and B3 referrals.
 
-**Prototype:** "Sign-up form (prototype)" in the app, or `#/register`. It randomly shows A (the old 9-field form) or B (the short form). You can force one with `?v=A` / `?v=B`, or use the switch in the banner. **Nothing typed is stored.** Only anonymous steps (view, start, step 2, complete) and the sign-in method are written to `form_events`.
+**Prototype:** "Sign-up form (prototype)" in the app, or `#/register`. It randomly shows A (a typical long form, assumed: the 2025 form design is not in the data) or B (the short form). You can force one with `?v=A` / `?v=B`, or use the switch in the banner. **Nothing typed is stored.** Only anonymous steps (view, start, step 2, complete) and the sign-in method are written to `form_events`.
 
 **Experiment X6:**
 - **Hypothesis and rules:** the short form lifts completion by at least 5 points. Scale if the lift is ≥ +5 pts, stop if it is below 0, with at least 200 starts per variant.
@@ -232,7 +232,7 @@ All metrics live in one file, [`src/lib/metrics.ts`](src/lib/metrics.ts), which 
 | B4 Ambassadors (slab pay) | Pace vs plan | ≥ 100% | < 75% | 150 regs · weekly | Ambassadors past the 10-attendee slab; registrations per ambassador per week |
 | B2 Show-up Engine | Confirmation rate, 7 days | ≥ 95% | < 85% | 150 regs · twice weekly | Confirmed within 72h; gap vs 10% holdout |
 | B5 Paid retargeting | Cost per projected attendee | ≤ ₹160 | > ₹220 | ₹15k spent · every 3 days | Confirmation rate of paid registrants |
-| B2 Short sign-up form (X6) | Completion lift vs old form | ≥ +5 pts | < 0 pts | 200 starts per variant · daily | One-tap share; step-2 drop-off |
+| B2 Short sign-up form (X6) | Completion lift vs long form | ≥ +5 pts | < 0 pts | 200 starts per variant · daily | One-tap share; step-2 drop-off |
 
 **Stage gates:**
 - **Week 3:** stop any bet past its stop rule with its minimum sample.
@@ -253,17 +253,31 @@ React SPA (Vite, GitHub Pages)  ──reads/writes (RLS)──▶  Supabase Post
                                        └─ Gemini (function calling)
 ```
 
+**Sign-in (demo personas):** opening the dashboard first asks *who you are*. Each person gets a different start page, menu and set of permissions (enforced in the UI; the demo has no real accounts):
+
+| Persona | Start page | Can do |
+|---|---|---|
+| Mrunal Pachpande, Marketing head | Home (decisions strip) | Everything: decide experiments, change targets, rules and owners |
+| Meera, Arjun, Nisha, Dev (coordinators) | My work | Log results and edit their own campaigns and tasks; ask the analyst |
+| Kavya Shah, Finance approver | Budget | Read everything; export for accounts |
+| Rohan Desai, Venue and operations | Event operations | Footfall per day and entry slot; event tasks |
+| Festival director (read-only) | Status summary | One-page status and the weekly report |
+
+Outside the team: an ambassador's own page (`#/amb/RIYA10`), the student sign-up form, and a public status link.
+
 **Pages:**
-- **Overview:** North Star, gap, pace, budget, alerts, funnel, scoreboard, confirmation health, tasks.
-- **Growth analytics:** filters for campaign, channel, status and start date; a stacked trend for 5 metrics; a sortable comparison table (including form completion); the sign-up form funnel and A/B test; budget vs outcome; and a forecast with two what-ifs (confirmation recovery, short form rollout).
-- **Sign-up form (prototype):** the public-facing registration page, variants A and B, recording anonymous steps for X6.
-- **Campaign detail (ambassadors):** slab table, payout calculator and the slab-vs-flat estimate at the current projection.
-- **Overview for 2025:** a root-cause card that ranks the causes of the 150 shortfall.
-- **Campaigns:** list, create, edit and delete with validation; inline status changes; a detail view with "log results", notes and change history.
-- **Tasks:** All / Mine / Overdue / Next 7 days / Completed views, dependencies, and AI-created tasks labelled as such.
-- **Experiments:** live verdict gauges and decision recording.
-- **AI Growth Analyst.**
-- **Data & settings:** provenance, cleaning, glossary, assumptions, activity log and Reset demo.
+- **Home (head):** decisions waiting (experiments past a line, pause rules, critical alerts with no owner, overdue urgent tasks; the menu badge uses the same count), "this week in brief", KPIs with change vs a week ago, sign-ups vs plan with chart notes and a 2025 overlay, alerts you can assign, snooze, turn into a task or close, funnel, scoreboard, confirmation health, pinned AI answers, and the 2025 root cause.
+- **My work (coordinators):** today's checklist, quick log grid for daily results, my campaigns, alerts, tasks and experiments.
+- **Analytics:** tabs for overview, acquisition, sign-up form, show-up (confirmation heatmap) and forecast; breakdown by campaign, channel, owner or bet; saved views; legend toggling; CSV and PNG download.
+- **Campaigns:** one table with on/off switches, bulk actions, inline owner and budget edits collected for "Review and publish", column presets, a 3-step new-campaign wizard, **automated rules** (R1–R4, a pause rule always asks a person) and a compare view. Campaign detail has tabs including the ambassador leaderboard (top 10 / close to next slab / all).
+- **Tasks:** list, board (drag and drop) and timeline; quick add ("Arjun: review guardrail by Mon, high"); a side panel with comments, blocked reason and where the task came from; weekly recurrence; undo.
+- **Experiments:** grouped by decision due / running / planned / decided, with a learnings tab; a decision records who, when and a snapshot of the numbers.
+- **AI analyst:** the ask box and role-aware starter questions are at the top; during a conversation the box sticks to the bottom. Recent conversations, pin to Home, "Edit first" for proposed actions.
+- **Budget (finance), Event operations, Status summary, Weekly report** (present mode and print to PDF).
+- **Data & settings:** targets with an effect preview, team, slabs, rules, data freshness, sources and definitions, change log with revert, and demo tools.
+- **Sign-up form (prototype):** variants A and B for X6, in English, Hindi and Marathi, with `?ref=CODE` showing who invited you.
+
+**Substitutions in the demo:** email and WhatsApp notifications are an **in-app inbox** (the bell); real accounts are **demo persona sign-in**; emailed reports are **print / save as PDF** and CSV downloads.
 
 **Editions and the as-of date:** the header switches between **Mumbai 2027 (live)** and **2025 (historical)**. The as-of date replays any point in a campaign without leaking later outcomes.
 
@@ -295,6 +309,7 @@ Lovable was available but not used: I wanted exact control over the calculations
 - `experiments`: metric, direction, thresholds, minimum sample.
 - `ai_actions`: proposed, executed, rejected or failed, with the verification result.
 - `activity_log`: written by triggers on every campaign and task change.
+- `alert_states` (owner, snooze, handled per alert), `annotations` (chart notes), `task_comments`, `rules` and `rule_log` (automated rules and what they did), `ambassadors` (28 simulated Campus Ambassadors for M04). Each has a `seed_*` copy restored by `reset_demo()`.
 - `form_events`: anonymous sign-up form steps (session id, variant A/B, step, sign-in method, time, origin `simulated` or `prototype`). There are **no personal fields**. Public inserts are forced by a trigger to origin `prototype`, the server clock and MUM27. `seed_form_events` holds the simulated pilot.
 
 **Safeguards:**
@@ -414,7 +429,9 @@ npm run dev       # http://localhost:5173 (uses the hosted Supabase project by d
 - **Simulated live data:** Mumbai 2027 in-flight data is simulated (clearly labelled). The 2025 data is synthetic, as supplied by RISA.
 - **Assumptions drive the forecast:** projections rest on assumptions A1–A6. The Show-up Engine uplift and paid retargeting show rate are the least certain.
 - **Attribution:** it is first-touch and observational. The app reports channel credit, not incremental impact.
-- **Open demo:** there is no authentication, so anyone with the link can edit Mumbai data. Reset demo restores it. Historical data cannot be changed.
+- **Open demo:** there is no authentication. The persona sign-in only changes the UI (start page, menu, which buttons show); the database still lets anyone with the link edit Mumbai data. Reset demo restores it. Historical data cannot be changed.
+- **No outbound notifications:** nothing is emailed or sent on WhatsApp; the in-app inbox shows what would be sent.
+- **Form A is assumed:** the 2025 form design is not in the data, so variant A is a typical long form, labelled as assumed.
 - **No person-level 2027 data:** the 2027 simulation is campaign-day aggregates, so person-level questions are answerable for 2025 only.
 - **AI dependency:** answers depend on Gemini availability. When the model is unavailable, the analyst says so and the dashboard keeps working.
 - **No ticketing integration:** there is no live ticketing or WhatsApp integration. Results are logged in the app.

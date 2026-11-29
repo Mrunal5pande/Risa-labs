@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
-import { X, Info, Loader2, CheckCircle2, AlertTriangle, AlertOctagon } from 'lucide-react'
+import { X, Info, Loader2, CheckCircle2, AlertTriangle, AlertOctagon, ChevronRight, ArrowUpRight, ArrowDownRight, HelpCircle } from 'lucide-react'
 import { cls } from '../lib/format'
 
 export function Button({ variant = 'secondary', size = 'md', className, loading, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md'; loading?: boolean }) {
@@ -121,12 +121,77 @@ export function Progress({ value, tone = 'brand', marker }: { value: number; ton
   </div>
 }
 
-export function Toasts({ toasts }: { toasts: { id: number; kind: 'success' | 'error' | 'info'; text: string }[] }) {
-  return <div aria-live="polite" className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 w-80">
+export function Toasts({ toasts, dismiss }: { toasts: { id: number; kind: 'success' | 'error' | 'info'; text: string; action?: { label: string; run: () => void } }[]; dismiss?: (id: number) => void }) {
+  return <div aria-live="polite" className="fixed bottom-20 lg:bottom-4 right-4 z-[60] flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)]">
     {toasts.map(t => <div key={t.id} className="flex items-start gap-2 rounded-md bg-ink-900 text-white text-[13px] px-3.5 py-2.5 shadow-lg">
       {t.kind === 'success' ? <CheckCircle2 className="size-4 text-good-400 shrink-0 mt-0.5" /> : t.kind === 'error' ? <AlertOctagon className="size-4 text-bad-400 shrink-0 mt-0.5" /> : <AlertTriangle className="size-4 text-watch-400 shrink-0 mt-0.5" />}
-      <span>{t.text}</span></div>)}
+      <span className="flex-1">{t.text}</span>
+      {t.action && <button className="font-semibold text-brand-200 hover:text-white shrink-0" onClick={() => { t.action!.run(); dismiss?.(t.id) }}>{t.action.label}</button>}
+      {dismiss && <button aria-label="Dismiss" className="text-white/50 hover:text-white shrink-0" onClick={() => dismiss(t.id)}><X className="size-3.5" /></button>}</div>)}
   </div>
+}
+
+export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+  return <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-xs text-ink-500 mb-2">{items.map((it, i) => <span key={i} className="inline-flex items-center gap-1">
+    {i > 0 && <ChevronRight className="size-3 text-ink-300" />}{it.href ? <a href={it.href} className="hover:text-ink-800 hover:underline">{it.label}</a> : <span className="text-ink-700">{it.label}</span>}</span>)}</nav>
+}
+
+/** Change vs a previous period. `good` says which direction is good. */
+export function Delta({ now, prev, good = 'up', fmt, label = 'vs prior 7 days' }: { now: number | null | undefined; prev: number | null | undefined; good?: 'up' | 'down'; fmt?: (d: number) => string; label?: string }) {
+  if (now === null || now === undefined || prev === null || prev === undefined || !isFinite(now) || !isFinite(prev) || prev === 0) return <span className="text-[11px] text-ink-400">no comparison yet</span>
+  const d = now - prev, rel = d / Math.abs(prev), up = d >= 0, ok = (up && good === 'up') || (!up && good === 'down')
+  const Icon = up ? ArrowUpRight : ArrowDownRight
+  return <span className={cls('inline-flex items-center gap-0.5 text-[11px] font-medium tnum', Math.abs(rel) < 0.005 ? 'text-ink-500' : ok ? 'text-good-700' : 'text-bad-700')}>
+    <Icon className="size-3" aria-hidden />{fmt ? fmt(d) : `${up ? '+' : ''}${(rel * 100).toFixed(1)}%`}<span className="text-ink-400 font-normal ml-1">{label}</span></span>
+}
+
+export function Sparkline({ values, width = 72, height = 20, color = '#3a37b5' }: { values: number[]; width?: number; height?: number; color?: string }) {
+  if (values.length < 2) return <span className="text-ink-300 text-[11px]">—</span>
+  const max = Math.max(1, ...values), step = width / (values.length - 1)
+  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(height - 2 - (v / max) * (height - 4)).toFixed(1)}`).join(' ')
+  return <svg width={width} height={height} role="img" aria-label={`Trend, last ${values.length} days: ${values.join(', ')}`} className="inline-block align-middle"><polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" /></svg>
+}
+
+export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; count?: number }[] }) {
+  return <div role="tablist" className="flex gap-1 border-b border-line mb-4 overflow-x-auto scrollbar-thin">{tabs.map(t => <button key={t.value} role="tab" aria-selected={t.value === value} onClick={() => onChange(t.value)}
+    className={cls('h-9 px-3 text-[13px] font-medium border-b-2 -mb-px whitespace-nowrap', t.value === value ? 'border-brand-700 text-brand-800' : 'border-transparent text-ink-500 hover:text-ink-800')}>
+    {t.label}{t.count !== undefined && <span className={cls('ml-1.5 rounded px-1 text-[11px]', t.value === value ? 'bg-brand-50' : 'bg-ink-100')}>{t.count}</span>}</button>)}</div>
+}
+
+/** Where a number comes from: Observed, Simulated, Calculated, Assumption. */
+export function Source({ kind, text }: { kind: 'observed' | 'simulated' | 'calculated' | 'assumption'; text?: string }) {
+  const map = { observed: ['Observed', 'Recorded in the RISA 2025 source data.'], simulated: ['Simulated', 'Simulated Mumbai 2027 in-flight data, so the product can be exercised mid-campaign.'], calculated: ['Calculated', 'Computed by the metric engine from the facts.'], assumption: ['Assumption', 'A planning assumption, not a fact. See Data & settings.'] } as const
+  const [l, d] = map[kind]
+  return <Tip text={text || d}><span className={cls('inline-flex items-center rounded px-1 text-[10px] font-medium uppercase tracking-wide cursor-help', kind === 'assumption' ? 'bg-watch-50 text-watch-700' : kind === 'simulated' ? 'bg-sky-50 text-sky-700' : 'bg-ink-100 text-ink-600')}>{l}</span></Tip>
+}
+
+export function Help({ to }: { to: string }) {
+  return <a href={`https://github.com/Mrunal5pande/Risa-labs/blob/main/docs/RISA_Dashboard_User_Guide_Mrunal_Pachpande.pdf`} target="_blank" rel="noreferrer" title={`Help: ${to}`} aria-label={`Help about ${to}`} className="text-ink-300 hover:text-ink-600"><HelpCircle className="size-3.5" /></a>
+}
+
+/** Simple dropdown menu. */
+export function MenuButton({ label, items, align = 'right', variant = 'secondary', size = 'md' }: { label: ReactNode; items: { label: string; onClick: () => void; hint?: string; disabled?: boolean }[]; align?: 'left' | 'right'; variant?: 'primary' | 'secondary' | 'ghost'; size?: 'sm' | 'md' }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (!open) return; const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }; document.addEventListener('mousedown', h); document.addEventListener('keydown', k); return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k) } }, [open])
+  return <div ref={ref} className="relative inline-block"><Button variant={variant} size={size} onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open}>{label}</Button>
+    {open && <div role="menu" className={cls('absolute z-50 mt-1 min-w-52 rounded-md border border-line bg-white shadow-lg py-1', align === 'right' ? 'right-0' : 'left-0')}>
+      {items.map(it => <button key={it.label} role="menuitem" disabled={it.disabled} onClick={() => { setOpen(false); it.onClick() }} className="w-full text-left px-3 py-1.5 text-[13px] text-ink-800 hover:bg-ink-50 disabled:opacity-40 disabled:cursor-not-allowed">
+        {it.label}{it.hint && <span className="block text-[11px] text-ink-500">{it.hint}</span>}</button>)}</div>}</div>
+}
+
+export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+  return <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
+    className={cls('relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed', checked ? 'bg-good-600' : 'bg-ink-300')}>
+    <span className={cls('inline-block size-3.5 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-4' : 'translate-x-0.5')} /></button>
+}
+
+export function downloadCsv(name: string, rows: Record<string, any>[]) {
+  if (!rows.length) return
+  const cols = Object.keys(rows[0])
+  const esc = (v: any) => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => esc(r[c])).join(','))].join('\n')
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name.endsWith('.csv') ? name : name + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 
 export const Th = ({ children, className, onClick, sorted }: { children?: ReactNode; className?: string; onClick?: () => void; sorted?: 'asc' | 'desc' | null }) =>
@@ -135,3 +200,15 @@ export const Th = ({ children, className, onClick, sorted }: { children?: ReactN
     {children}{sorted && <span className="ml-0.5">{sorted === 'asc' ? '↑' : '↓'}</span>}</th>
 export const Td = ({ children, className, ...p }: { children?: ReactNode; className?: string } & React.TdHTMLAttributes<HTMLTableCellElement>) =>
   <td {...p} className={cls('px-3 py-2 text-[13px] text-ink-800 border-b border-line/70 whitespace-nowrap', className)}>{children}</td>
+
+/** A date shown as "24 Jan 2027" (Indian order) that opens the browser's date picker. Avoids the US mm/dd/yyyy display of a bare date input. */
+export function DateButton({ value, onChange, min, max, label, className }: { value: string; onChange: (v: string) => void; min?: string; max?: string; label: string; className?: string }) {
+  const ref = useRef<HTMLInputElement>(null)
+  const txt = value ? new Date(value + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Pick a date'
+  return <span className={cls('relative inline-flex', className)}>
+    <button type="button" aria-label={`${label}: ${txt}. Change date`} onClick={() => { const el = ref.current; if (!el) return; try { (el as any).showPicker ? (el as any).showPicker() : el.focus() } catch { el.focus() } }}
+      className="h-8 inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] text-ink-800 bg-white hover:bg-ink-50 focus:outline-none focus:ring-2 focus:ring-brand-600/25 tnum whitespace-nowrap">{txt}<svg viewBox="0 0 20 20" className="size-3 text-ink-400" fill="currentColor" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5z" /></svg></button>
+    <input ref={ref} type="date" tabIndex={-1} aria-hidden="true" value={value} min={min} max={max} onChange={e => { const v = e.target.value; if (v && (!min || v >= min) && (!max || v <= max)) onChange(v) }}
+      className="absolute inset-0 opacity-0 pointer-events-none w-full" />
+  </span>
+}

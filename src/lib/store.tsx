@@ -1,16 +1,22 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { supabase } from './supabase'
-import type { Campaign, Edition, Experiment, Fact, FormEvent, Target, Task } from './metrics'
+import type { Campaign, Edition, Experiment, Fact, FormEvent, Rule, Target, Task } from './metrics'
 
 export type Owner = { id: string; name: string; role: string }
+export type AlertState = { id: number; edition_id: string; alert_key: string; status: 'open' | 'handled' | 'snoozed'; owner_id: string | null; snooze_until: string | null; note: string; updated_at: string; updated_by: string | null }
+export type Annotation = { id: number; edition_id: string; day: string; text: string; campaign_id: string | null; author: string; origin: string }
+export type TaskComment = { id: number; task_id: string; edition_id: string; author: string; body: string; created_at: string }
+export type RuleLog = { id: number; rule_id: string; edition_id: string; campaign_id: string | null; as_of: string; value: number | null; action: string; actor: string; at: string }
+export type Ambassador = { id: string; edition_id: string; campaign_id: string; name: string; college: string; corridor: string; code: string; regs_to_date: number; as_of: string; origin: string }
 export type ActivityRow = { id: number; at: string; edition_id: string; entity: string; entity_id: string; action: string; detail: any; actor: string }
 type Data = {
   editions: Edition[]; owners: Owner[]; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; tasks: Task[]; experiments: Experiment[]; activity: ActivityRow[]; formEvents: FormEvent[]
+  alertStates: AlertState[]; annotations: Annotation[]; comments: TaskComment[]; rules: Rule[]; ruleLog: RuleLog[]; ambassadors: Ambassador[]
 }
-type Toast = { id: number; kind: 'success' | 'error' | 'info'; text: string }
+export type Toast = { id: number; kind: 'success' | 'error' | 'info'; text: string; action?: { label: string; run: () => void } }
 type Ctx = Data & {
   loading: boolean; error: string | null; editionId: string; setEditionId: (id: string) => void; asOf: string; setAsOf: (d: string) => void;
-  edition: Edition | undefined; reload: (what?: (keyof Data)[]) => Promise<void>; toast: (kind: Toast['kind'], text: string) => void; toasts: Toast[];
+  edition: Edition | undefined; reload: (what?: (keyof Data)[]) => Promise<void>; toast: (kind: Toast['kind'], text: string, action?: Toast['action']) => void; toasts: Toast[]; dismissToast: (id: number) => void; loadedAt: number | null;
   ownerName: (id: string | null) => string; isLive: boolean;
 }
 const C = createContext<Ctx | null>(null)
@@ -35,31 +41,36 @@ const LOADERS: Record<keyof Data, () => Promise<any[]>> = {
   campaigns: () => all('campaigns', '*', 'id'), facts: () => all('funnel_daily', '*', 'id'), targets: () => all('targets', '*', 'id'),
   tasks: () => all('tasks', '*', 'created_at'), experiments: () => all('experiments', '*', 'id'),
   formEvents: () => all('form_events', 'session_id,variant,step,method,at,origin,edition_id', 'id'),
+  alertStates: () => all('alert_states', '*', 'id'), annotations: () => all('annotations', '*', 'day'), comments: () => all('task_comments', '*', 'created_at'),
+  rules: () => all('rules', '*', 'id'), ruleLog: async () => { const { data, error } = await supabase.from('rule_log').select('*').order('at', { ascending: false }).limit(100); if (error) throw error; return data || [] },
+  ambassadors: () => all('ambassadors', '*', 'id'),
   activity: async () => { const { data, error } = await supabase.from('activity_log').select('*').order('at', { ascending: false }).limit(200); if (error) throw error; return data || [] },
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<Data>({ editions: [], owners: [], campaigns: [], facts: [], targets: [], tasks: [], experiments: [], activity: [], formEvents: [] })
+  const [data, setData] = useState<Data>({ editions: [], owners: [], campaigns: [], facts: [], targets: [], tasks: [], experiments: [], activity: [], formEvents: [], alertStates: [], annotations: [], comments: [], rules: [], ruleLog: [], ambassadors: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [editionId, setEditionIdRaw] = useState(() => { try { return localStorage.getItem('edition') || 'MUM27' } catch { return 'MUM27' } })
   const [asOfByEdition, setAsOfByEdition] = useState<Record<string, string>>({})
   const [toasts, setToasts] = useState<Toast[]>([])
+  const [loadedAt, setLoadedAt] = useState<number | null>(null)
 
   const reload = useCallback(async (what?: (keyof Data)[]) => {
     const keys = what || (Object.keys(LOADERS) as (keyof Data)[])
     try {
       const res = await Promise.all(keys.map(k => LOADERS[k]()))
       setData(d => { const n = { ...d }; keys.forEach((k, i) => { (n as any)[k] = k === 'facts' ? res[i].map(normFact) : res[i] }); return n })
-      setError(null)
+      setError(null); setLoadedAt(Date.now())
     } catch (e: any) { setError(e.message || String(e)) } finally { setLoading(false) }
   }, [])
   useEffect(() => { reload() }, [reload])
 
-  const toast = useCallback((kind: Toast['kind'], text: string) => {
+  const dismissToast = useCallback((id: number) => setToasts(t => t.filter(x => x.id !== id)), [])
+  const toast = useCallback((kind: Toast['kind'], text: string, action?: Toast['action']) => {
     const id = Date.now() + Math.random()
-    setToasts(t => [...t, { id, kind, text }])
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 4200)
+    setToasts(t => [...t.slice(-3), { id, kind, text, action }])
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), action ? 6500 : 4200)
   }, [])
 
   const edition = data.editions.find(e => e.id === editionId)
@@ -69,9 +80,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setEditionId = (id: string) => { setEditionIdRaw(id); try { localStorage.setItem('edition', id) } catch { /* storage unavailable */ } }
   const ownerName = (id: string | null) => data.owners.find(o => o.id === id)?.name || 'Unassigned'
 
-  const value = useMemo<Ctx>(() => ({ ...data, loading, error, editionId, setEditionId, asOf, setAsOf, edition, reload, toast, toasts, ownerName, isLive: edition?.kind === 'live' }),
+  const value = useMemo<Ctx>(() => ({ ...data, loading, error, editionId, setEditionId, asOf, setAsOf, edition, reload, toast, toasts, dismissToast, loadedAt, ownerName, isLive: edition?.kind === 'live' }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, loading, error, editionId, asOf, edition, toasts])
+    [data, loading, error, editionId, asOf, edition, toasts, loadedAt])
   return <C.Provider value={value}>{children}</C.Provider>
 }
 

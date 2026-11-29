@@ -17,208 +17,163 @@ S = []
 S.append(f"""<section class="cover">
 <div class="k">RISA Growth APM assignment · Challenge A: Attendee growth</div>
 <div class="title">How to use the<br>Growth Command Centre</div>
-<p>A step-by-step guide to every page of the dashboard, with screenshots: reading the numbers, managing campaigns and tasks, running experiments, and working with the AI Growth Analyst.</p>
-<div class="meta"><b>Mrunal Pachpande</b><br>Open the app: <b>mrunal5pande.github.io/Risa-labs</b><br>No login or setup needed. Works on desktop and phone.</div>
+<p>A step-by-step guide with screenshots. The dashboard now opens by asking who you are, because the marketing head, each coordinator, finance, venue operations and leadership each need a different view. This guide walks through every one of them.</p>
+<div class="meta"><b>Mrunal Pachpande</b><br>Open the app: <b>mrunal5pande.github.io/Risa-labs</b><br>No password or setup. Works on desktop and phone.</div>
 </section>""")
 
-S.append(f"""<h1>1. Getting started</h1>
-<p>Open <b>https://mrunal5pande.github.io/Risa-labs/</b> in any browser. The app loads straight onto the <b>Overview</b> page. On the left is the menu with the seven pages. Along the top is a bar with two important controls.</p>
-{img('02_header', 'The top bar: edition switch (left), data label (middle), and the “As of” date (right).')}
-<h2>The two controls you will use most</h2>
-<table><tr><th style="width:28%">Control</th><th>What it does</th></tr>
-<tr><td><b>Edition switch</b><br>“Mumbai 2027 · live” / “2025 · historical”</td><td><b>Mumbai 2027</b> is our plan for the next festival. Its numbers up to 24 Jan 2027 are <b>simulated</b> so you can see a campaign in progress, and you can edit everything. <b>2025</b> is the real dataset RISA supplied. It is <b>read-only</b>: nobody, including the AI, can change it.</td></tr>
-<tr><td><b>As of end of</b> (date box)</td><td>A time machine. Pick any date and every page recalculates as if it were the end of that day. Later events are never shown, so you see what the team could actually have known.</td></tr>
-<tr><td><b>Data label</b></td><td>Reminds you what kind of data you are looking at: “Simulated in-flight data” or “Observed source data · read-only”.</td></tr></table>
-{tip('Hover over any small ⓘ icon next to a number to see exactly how it is calculated.')}
-<h2>The seven pages at a glance</h2>
-<table><tr><th style="width:26%">Page</th><th>Use it to…</th></tr>
-<tr><td>Overview</td><td>See in 10 seconds whether the festival is on track, and what needs attention</td></tr>
-<tr><td>Growth analytics</td><td>Dig into the funnel, compare campaigns, filter, and read the forecast</td></tr>
-<tr><td>Campaigns</td><td>Create, edit, pause or delete campaigns and log their daily results</td></tr>
-<tr><td>Tasks</td><td>Track who is doing what, by when</td></tr>
-<tr><td>Experiments</td><td>See whether each bet has hit its “scale” or “stop” rule, and record decisions</td></tr>
-<tr><td>AI Growth Analyst</td><td>Ask questions in plain English and turn answers into tasks</td></tr>
-<tr><td>Data &amp; settings</td><td>Check data sources, definitions and assumptions, and reset the demo</td></tr>
-<tr><td>Sign-up form (prototype)</td><td>See the registration page students use, and test the old form against the new short one</td></tr></table>""")
+S.append(f"""<h1>1. Getting started: pick who you are</h1>
+<p>Open <b>https://mrunal5pande.github.io/Risa-labs/</b>. The first screen asks <b>“Who are you today?”</b>. Click a person to open the dashboard the way they would see it. Each person gets their own start page, menu and set of buttons.</p>
+{img('01_signin', 'The sign-in screen: the marketing team, stakeholders, and people outside the team.')}
+<table><tr><th style="width:30%">Person</th><th style="width:22%">Starts on</th><th>What they can do</th></tr>
+<tr><td><b>Mrunal Pachpande</b>, marketing head</td><td>Home</td><td>Everything: decide experiments, pause campaigns, change targets, rules and owners</td></tr>
+<tr><td><b>Meera, Arjun, Nisha, Dev</b>, coordinators</td><td>My work</td><td>Log results and edit their own campaigns and tasks; ask the analyst; read everything else</td></tr>
+<tr><td><b>Kavya Shah</b>, finance</td><td>Budget</td><td>Read spend and cost per attendee; export for accounts</td></tr>
+<tr><td><b>Rohan Desai</b>, venue and operations</td><td>Event operations</td><td>Expected footfall per day and entry slot; event tasks</td></tr>
+<tr><td><b>Festival director</b>, leadership</td><td>Status summary</td><td>A one-page read-only status and the weekly report</td></tr></table>
+{note('This is a demo, so there is no password. Picking a person changes what the screen shows; in a real rollout each person would sign in with their own account.')}
+<p>To switch person later, click your initials in the top-right corner and choose <b>Switch user</b>. The first time each person opens the dashboard, a 3-step tour points out their page; you can replay it from the same menu.</p>
+{img('30_tour', 'The short tour a coordinator sees on their first visit.')}""")
 
-S.append(f"""<h1>2. Overview: “are we on track?”</h1>
-<p>The Overview answers the six questions a manager asks first: where we stand, whether we are on track, what is working, what is not, what needs attention, and what to do next.</p>
-{img('01_overview', 'The Overview page for Mumbai 2027, as of 24 January 2027.')}
-<h2>Reading the top cards</h2>
-{img('03_northstar', 'The North Star card.')}
+S.append(f"""<h1>2. The top bar and inbox</h1>
+{img('03_topbar', 'The top bar.')}
+<table><tr><th style="width:30%">Control</th><th>What it does</th></tr>
+<tr><td><b>Mumbai 2027 · live plan / 2025 · final, read-only</b></td><td>Mumbai 2027 is the next festival. Its numbers up to 24 Jan 2027 are <b>simulated</b> so you can see a campaign in progress and edit it. 2025 is RISA's real (synthetic) final data and cannot be changed.</td></tr>
+<tr><td><b>Data up to end of 24 Jan 2027</b></td><td>A time machine. Click the date to pick any day, and every page recalculates as if it were the end of that day. <b>Back to today</b> returns to 24 Jan.</td></tr>
+<tr><td><b>Search</b> (Ctrl K)</td><td>Jump to any page, campaign or task, or start an action such as “New task”.</td></tr>
+<tr><td><b>+ New</b></td><td>Create a task, campaign, experiment or chart note from anywhere.</td></tr>
+<tr><td><b>Bell</b></td><td>Your inbox: alerts, overdue tasks and decisions waiting for you.</td></tr></table>
+<div class="two">{img('07_inbox', 'The inbox.', 'half')}
+<div><p>In a live setup these items would also go out by email or WhatsApp. The demo keeps them inside the app so nothing is ever sent.</p>
+{tip('Hover over any small ⓘ next to a number to see how it is calculated. Labels such as OBSERVED, CALCULATED, SIMULATED and ASSUMPTION say where each number comes from.')}
+{note('The number next to <b>Home</b> in the menu is the number of decisions waiting; the bell counts everything in your inbox, including alerts and overdue tasks.')}</div></div>""")
+
+S.append(f"""<h1>3. Marketing head: Home</h1>
+<p>Home answers “are we on track, and what do I have to decide today?”.</p>
+{img('02_home', 'Home for the marketing head, as of 24 January 2027.')}
+<h2>Decisions waiting</h2>
+{img('04_decisions', 'The decisions strip at the top of Home.')}
+<p>Everything that needs the head's call, each with a one-click action: experiments that crossed their scale or stop line (<b>Scale</b> / <b>Stop</b>), rules asking to pause a campaign, critical alerts with nobody owning them (<b>Assign</b>), and overdue urgent tasks. If a rule and an experiment point at the same campaign, they are shown as one row.</p>
+<h2>The cards</h2>
 <table><tr><th style="width:28%">Card</th><th>How to read it</th></tr>
-<tr><td><b>North Star</b></td><td>The single most important number: how many <b>unique, verified people</b> we expect to attend (2,189), against the 2,650 base goal. The bar turns red below 90% of goal. Below it: the gap (−461), the stretch target, and how many have attended so far.</td></tr>
-<tr><td><b>Registrations</b></td><td>Sign-ups so far (1,718) against the plan for today (1,725). The thin black line on the bar marks where we should be today.</td></tr>
-<tr><td><b>Budget used</b></td><td>Money spent (₹1,66,600 of ₹3,00,000). The black line shows how much of the campaign time has passed, so you can spot overspending early.</td></tr></table>
-{note('Registrations are on plan (100%), yet the North Star is only 83% of goal. That gap is the main story in the demo: people are signing up but not confirming.')}
-<h2>Needs attention</h2>
-<div class="two">{img('04_alerts', 'Alerts, most serious first.', 'half')}
-<div><p>Red icons are critical, amber icons are warnings and blue icons are good news to act on. Each alert comes from fixed rules: projection below goal, a sudden drop in confirmations, a campaign much more expensive than the others, high opt-outs, overspending, too many people abandoning the sign-up form, or a test that has hit its scale rule.</p>
-{steps('Read the red alerts first.', 'Click <b>Open campaign →</b> to jump to the campaign involved.', 'Click <b>Diagnose with the analyst</b> to have the AI explain the cause.')}</div></div>
-<h2>Funnel, scoreboard and confirmation health</h2>
-<div class="two">{img('05_funnel', 'The funnel. The red bar marks the biggest bottleneck.', 'half')}
-<div><p>The funnel shows how many people make it through each step, from seeing an ad to attending. Under each bar is the conversion from the step before. The step in <b>red</b> is the biggest bottleneck. Here, only 62% of last week's registrations confirmed, against a 95.8% baseline.</p></div></div>
-{img('06_scoreboard', 'Campaign scoreboard, cheapest attendees first. Click any row to open that campaign.')}
-<p><b>Health</b> badges: <span class="pill g">On track</span> means within plan and normal cost; <span class="pill a">Watch</span> means slightly behind or pricey; <span class="pill r">Act</span> means far behind plan or much more expensive than the median. Hover over a badge to see the reason.</p>
-{img('07_confirmation', 'Daily confirmation rate. Red bars are days below 85%; the dashed line is the 2025 baseline.')}""")
+<tr><td><b>This week in brief</b></td><td>Five plain sentences: expected attendees vs last week, sign-ups vs plan, the best campaign, the biggest risk, and what needs action.</td></tr>
+<tr><td><b>Expected attendees</b></td><td>The North Star: unique, verified people we expect at the gate (2,189 of the 2,650 goal), with the change from a week ago.</td></tr>
+<tr><td><b>Sign-ups</b> and <b>Budget used</b></td><td>Progress against plan. The thin black line marks where we should be today.</td></tr>
+<tr><td><b>Sign-ups against the plan</b></td><td>The cumulative chart, the planned curve and the forecast. Tick <b>2025 overlay</b> to compare with last year. Numbered orange lines are chart notes; <b>Add chart note</b> records something like “WhatsApp template changed”.</td></tr></table>
+<div class="two">{img('05_alerts', 'Needs attention.', 'half')}
+<div><h2>Needs attention</h2><p>Signals from fixed rules, most serious first. Each alert has one row of actions:</p>
+{steps('<b>Owner</b>: pick who handles it.', '<b>Task</b>: turn it into a task, already filled in.', 'The clock icon snoozes it for 2 days; the tick marks it handled (with Undo).', '<b>Open</b> goes to the campaign; <b>Why?</b> asks the analyst to explain it.')}
+<p>Four alerts show at a time; <b>Show all</b> lists the rest. Critical alerts with no owner appear only in the decisions strip.</p></div></div>
+<p>Further down: the funnel, the campaign scoreboard, confirmation health, tasks due soon, answers you pinned from the analyst, and the buttons <b>Weekly review</b>, <b>Copy status link</b> and <b>Customise</b> (hide cards you don't need).</p>""")
 
-S.append(f"""<h1>3. Growth analytics: digging deeper</h1>
-{img('08_analytics', 'The Growth analytics page.')}
-<h2>Filtering</h2>
-{steps('Click one or more <b>campaign chips</b> at the top to include only those campaigns.',
-       'Use the <b>Channel</b> and <b>Status</b> drop-downs to narrow further.',
-       'Use <b>From</b> to look at a date window only (for example, the last two weeks).',
-       'Every chart and table on the page updates instantly. Click <b>Clear filters</b> to reset.')}
-{img('09_analytics_filtered', 'Filtered to Squad Referrals and College Partner Network only.')}
-<h2>Trend chart</h2>
-<p>The chart top-right shows a metric over time, stacked by campaign. Use the drop-down to switch between registrations, identified people, confirmations, spend and cost per registration, and the <b>Day / Week</b> toggle to change the time grouping.</p>
-<h2>Campaign comparison table</h2>
-{img('10_comparison', 'Click any column header to sort. Small grey numbers show 2025 benchmarks.')}
-<table><tr><th style="width:26%">Column</th><th>Meaning</th></tr>
-<tr><td>Reg. rate</td><td>Share of people reached who registered</td></tr>
-<tr><td>Confirm 7d</td><td>Share of last week's registrations that confirmed. Red if below 85%</td></tr>
-<tr><td>Pace</td><td>Registrations versus where the plan says we should be today. Red if below 80%</td></tr>
-<tr><td>Projected</td><td>Attendees we expect from this campaign by the festival</td></tr>
-<tr><td>Cost / attendee</td><td>What each expected attendee has cost so far, with the 2025 figure underneath</td></tr>
-<tr><td>Form done</td><td>Share of people who started the sign-up form and finished it. Red if below 50%</td></tr>
-<tr><td>Opt-out</td><td>Share of people who asked not to be contacted again</td></tr></table>
-<h2>Sign-up form card</h2>
-{img('29_signup_card', 'Where people drop out of the sign-up form (left), and the A/B test of the old form against the short form (right).')}
-<p>The left side follows people from landing on the registration page, to starting the form, to finishing it. The red bar shows the leak: only 52% of people who start registering finish. The right side compares the two versions of the form in experiment X6. The short form finishes <b>66.1%</b> against <b>50.7%</b>, which is <b>15.5 points better</b>. The line underneath shows what rolling it out to everyone is worth: about <b>107 more attendees</b>.</p>
-{tip('Click <b>Open the form prototype</b> to see both versions of the form yourself. See section 8.')}
-<h2>Forecast</h2>
-<div class="two">{img('11_forecast', 'Projected attendees now, and if confirmations recover.', 'half')}
-<div><p>The first bar is today's projection. The second shows what happens if the confirmation problem is fixed for the remaining registrations (about <b>+374</b>). The third adds rolling out the short sign-up form (about <b>+107</b> more). The dashed lines mark the base (2,650) and stretch (3,600) targets. Both fixes are worth more than any budget change.</p></div></div>""")
+S.append(f"""<h1>4. Coordinators: My work</h1>
+<p>Meera, Arjun, Nisha and Dev start on <b>My work</b>: only their campaigns, tasks, alerts and experiments.</p>
+{img('28_mywork', 'My work for Meera, who owns College Partner Network.')}
+<h2>Logging today's results</h2>
+{img('29_quicklog', 'The quick log grid.')}
+{steps('Click <b>Log results</b> (top right) or the first checklist item.', 'Pick the day. Grey numbers in each box are your 7-day averages, so you can see at a glance if something looks wrong.', 'Type the numbers, or paste a row copied from a spreadsheet. Leave a campaign empty to skip it.', 'Click <b>Save rows</b>. Logging the same day again replaces that day.')}
+{tip('A number five times bigger than usual shows a warning before you save, to catch typos like an extra zero.')}""")
 
-S.append(f"""<h1>4. Campaigns: managing the work</h1>
-{img('12_campaigns', 'The campaign list. B1–B5 tags link campaigns to the five strategic bets.')}
-{steps('Use the <b>search box</b> and the <b>status</b> and <b>owner</b> filters to find campaigns.',
-       'Change a campaign’s status straight from the <b>Status</b> drop-down in its row (active, paused, stopped and so on).',
-       'Click the <b>pencil</b> to edit, or the <b>bin</b> to delete. You will always be asked to confirm a delete.',
-       'Click a campaign name to open its detail page.')}
-<h2>Creating a campaign</h2>
-{img('13_new_campaign', 'The New campaign form.')}
-{steps('Click <b>New campaign</b> (top right).', 'Fill in the name, channel, owner, segment and objective.',
-       'Set the budget and targets. <b>Target registrations</b> drives the “pace vs plan” figure.',
-       'Optionally set a planned show rate (the default is 70%).', 'Click <b>Create campaign</b>. It appears in every chart immediately.')}
-{note('The form checks your input: names must be unique, numbers cannot be negative, and the end date must be after the start date. Mistakes are shown in red under the field.')}
-<h2>Campaign detail and logging results</h2>
-{img('14_campaign_detail', 'Campaign detail: key numbers, weekly chart, notes, tasks and change history.')}
-<p>The detail page shows the campaign's numbers, a weekly chart, its objective and health, linked tasks and experiments, <b>notes</b> (click <b>Edit notes</b>), and a <b>change history</b> of every edit.</p>
-{img('15_log_results', 'Log results: add one day of real outcomes.')}
-{steps('Click <b>Log results</b> on a campaign.', 'Pick the date and type in that day’s spend, impressions, clicks, people, registrations, confirmations and opt-outs.',
-       'Click <b>Save results</b>. The Overview and Analytics pages recalculate with your numbers.')}
-{tip('Logging the same day again replaces your earlier entry for that day, so you can correct mistakes. Your entries are kept separate from the simulated data.')}
-<h2>Ambassador pay slabs (Campus Ambassadors (rail corridors) only)</h2>
-{img('30_slabs', 'On the Campus Ambassadors (rail corridors) page: the pay slabs, a calculator for one ambassador, and the total for the campaign.')}
-<p>Ambassadors are paid only for people who actually attend, and earn more per person as they bring more: <b>₹30</b> each for the first 10, <b>₹40</b> for the 11th to 25th, <b>₹55</b> from the 26th, up to <b>₹2,500</b>. Each rate applies only inside its slab, like income-tax slabs, so 11 people earn 10 × ₹30 + 1 × ₹40 = ₹340.</p>
-{steps('Open <b>Campaigns → Campus Ambassadors (rail corridors)</b> and scroll to <b>Ambassador pay slabs</b>.', 'Type a number in <b>One ambassador brings</b> to see their pay, the breakdown, what a flat ₹40 would pay, and how many more people they need for the next slab.', 'Read the right side: what the whole campaign pays at its current projection with slabs, against a flat ₹40.')}
-{note('The campaign total assumes how results spread across 40 ambassadors (a few bring many people, most bring a few), because 2025 did not record results per ambassador.')}""")
+S.append(f"""<h1>5. Analytics</h1>
+{img('08_analytics', 'Analytics, Overview tab.')}
+<table><tr><th style="width:24%">Tab</th><th>Use it to…</th></tr>
+<tr><td>Overview</td><td>Funnel with 2025 comparison, “who drives this stage?”, and a trend by campaign, channel, owner or bet</td></tr>
+<tr><td>Acquisition</td><td>Compare campaigns on reach, cost and conversion</td></tr>
+<tr><td>Sign-up form</td><td>Where people drop out of the form, and the A/B test of the short form (experiment X6)</td></tr>
+<tr><td>Show-up</td><td>Confirmation rate by campaign and week, as a heatmap</td></tr>
+<tr><td>Forecast</td><td>Where today's pace lands, and the what-ifs</td></tr></table>
+{steps('Filter by clicking campaign names, a channel, a status or a start date. <b>Clear filters</b> resets them.', 'In the trend chart, click a name in the legend to hide or show it.', 'The download icon saves the data as CSV or the chart as a picture for WhatsApp or slides.', '<b>Views</b> saves the current filters under a name; <b>Explain this</b> asks the analyst about what you are looking at.')}
+{img('09_analytics_form', 'Sign-up form tab: form A (a typical long form, assumed, because the 2025 form design is not in the data) against form B (short, one-tap).')}
+{img('10_showup', 'Show-up tab: the red cells start on 18 January, across every campaign.')}""")
 
-S.append(f"""<h1>5. Tasks: who does what, by when</h1>
-{img('16_tasks', 'The task list. Urgent and overdue items stand out.')}
-<table><tr><th style="width:26%">View</th><th>Shows</th></tr>
-<tr><td>All open</td><td>Every task not yet done</td></tr><tr><td>My tasks</td><td>Tasks for the person you choose in “I am…”</td></tr>
-<tr><td>Overdue</td><td>Open tasks past their due date, in red</td></tr><tr><td>Next 7 days</td><td>Tasks due within a week</td></tr>
-<tr><td>Completed</td><td>Finished tasks</td></tr></table>
-{steps('Tick the <b>checkbox</b> to complete a task (click again to reopen).', 'Change progress with the <b>status</b> drop-down: To do, In progress, Blocked or Done.',
-       'Click <b>New task</b> to add one, or the pencil to edit.')}
-{img('17_new_task', 'The New task form, with owner, due date, priority, linked campaign and dependency.')}
-{note('<b>Depends on</b> lets you say “do this after that”. A task cannot be completed while the task it depends on is still open, and circular dependencies are blocked. Tasks created by the AI carry a purple <b>AI</b> label.')}""")
+S.append(f"""<h1>6. Campaigns</h1>
+{img('11_campaigns', 'The campaigns table.')}
+<table><tr><th style="width:28%">Part of the table</th><th>What it does</th></tr>
+<tr><td>Switch next to the name</td><td>Turns a campaign on or off (with Undo)</td></tr>
+<tr><td>Health and delivery</td><td><span class="pill g">On track</span> <span class="pill a">Watch</span> <span class="pill r">Act</span>, and why (for example “Behind plan · 66%”, “Rule R1 says pause”)</td></tr>
+<tr><td>Owner and budget</td><td>Click to change. Changes turn the row yellow and wait in a <b>Review and publish</b> bar, so nothing changes until you confirm</td></tr>
+<tr><td>Performance / Cost / Funnel / Show-up</td><td>Column sets; <b>Columns</b> lets you pick your own</td></tr>
+<tr><td>Checkboxes</td><td>Pause, switch on, change owner or compare several campaigns at once</td></tr></table>
+{img('13_wizard', 'New campaign: three short steps, with targets suggested from 2025 results for that channel.')}
+<h2>Automated rules</h2>
+{img('12_rules', 'Automated rules R1–R4.')}
+<p>Rules check every campaign whenever the data changes. A <b>pause</b> rule never acts by itself: it asks, and the head clicks <b>Pause now</b>. When a rule fires on many campaigns at once, it says so, because the cause is probably shared. The rule log records every action a rule led to.</p>
+<h2>Campaign detail</h2>
+{img('14_campaign_detail', 'Campaign detail for Campus Ambassadors (rail corridors).')}
+<p>Tabs: Summary, Daily results, Tasks, Experiments, Ambassadors (for M04), and Notes and history. <b>Log results</b>, <b>Ask about this</b> and <b>Edit</b> sit at the top.</p>
+{img('15_ambassadors', 'The ambassador leaderboard: Top 10, Close to next slab, or All 28. Slab statement downloads a CSV; Their page opens the ambassador’s own page.')}""")
 
-S.append(f"""<h1>6. Experiments: scale, change or stop</h1>
-{img('18_experiments', 'Each bet has one experiment card with a live verdict.')}
-<p>Every bet has a pre-agreed rule. The coloured bar is the rule: <span class="pill r">red</span> is the stop zone, <span class="pill a">yellow</span> is “hold / change”, <span class="pill g">green</span> is the scale zone. The black marker is today's value. The badge at the top gives the verdict.</p>
-<table><tr><th style="width:26%">Verdict</th><th>What to do</th></tr>
-<tr><td><span class="pill g">Scale</span></td><td>The bet is beating its target: put more behind it (the “If better” action)</td></tr>
-<tr><td><span class="pill a">Hold / change</span></td><td>In between: keep watching or adjust the approach</td></tr>
-<tr><td><span class="pill r">Stop or fix</span></td><td>Below the stop line: pause it or fix the cause (the “If worse” action)</td></tr>
-<tr><td><span class="pill">Not enough data</span></td><td>The minimum sample has not been reached yet, so no verdict is given</td></tr></table>
-{img('19_decision', 'Record decision: choose the outcome and write a short reason.')}
-{steps('Click <b>Record decision</b> on a card.', 'Choose Keep running, Scale, Change approach or Stop.', 'Write a one-line reason (required, so decisions are auditable), then <b>Save decision</b>.')}
-{tip('Click the pencil on a card to adjust thresholds, or use <b>New experiment</b> to add your own. The verdict recalculates as soon as you save.')}
-<h2>The sign-up form test (X6)</h2>
-<div class="two">{img('31_x6', 'X6 compares the short form with the old one. It needs 200 starts on each version before it gives a verdict.', 'half')}
-<div><p>X6 is a true A/B test: visitors are randomly shown the old or the new form. The value is the difference in completion between the two. <b>+5 points or more</b> means scale (roll the short form out to everyone). <b>Below 0</b> means stop. With 300 starts on each version, it shows <span class="pill g">Scale</span> at +15.5 points.</p>
-<p>Every visit to the prototype page (section 8) adds to this test, so the numbers can move while you watch.</p></div></div>""")
+S.append(f"""<h1>7. Tasks</h1>
+{img('16_tasks', 'Tasks, list view.')}
+{steps('Type into <b>Quick add</b>, for example “Arjun: review paid guardrail by Mon, high”, and press Enter. The owner, date and priority are read from the sentence.', 'Use the views: All open, Mine, Overdue, Next 7 days, Done; filter by campaign or search.', 'Switch layout: <b>List</b>, <b>Board</b> (drag cards between columns) or <b>Timeline</b>.', 'Tick the box to complete a task (with Undo). A weekly task creates next week’s copy automatically.')}
+<div class="two">{img('17_board', 'Board view.', 'half')}{img('18_task_panel', 'Click a task to open its panel: comments, a blocked reason, and where it came from (an alert, an experiment or the AI).', 'half')}</div>""")
 
-S.append(f"""<h1>7. AI Growth Analyst: ask in plain English</h1>
-{img('20_analyst_empty', 'The analyst page. Suggested questions are on the right.')}
-<p>The analyst answers using the app's live data. It never invents numbers: it asks the same calculation engine the dashboard uses. It labels figures as <b>Observed</b>, <b>Simulated</b>, <b>Calculated</b>, <b>Assumption</b> or <b>Estimate</b>. It can <b>propose</b> changes, but nothing happens until you press Confirm.</p>
-<h2>Asking a question</h2>
-{steps('Click a suggested question, or type your own in the box at the bottom and press Enter.', 'Wait 20–40 seconds while it reads the data and runs calculations.', 'Read the answer: headline first, then evidence and a recommendation.')}
-{img('21_analyst_answer', 'A real answer: it finds the cause in the campaign notes, quantifies the impact, and proposes a task.')}
-<h2>Turning the answer into action</h2>
-{steps('Review the <b>Proposed change</b> card: task, owner, priority, due date, campaign, reason and expected impact.', 'Press <b>Confirm</b> to apply it, or <b>Dismiss</b> to ignore it.',
-       'The app writes the change, re-reads it from the database, and shows <b>Applied · verified in database</b>.', 'Open <b>Tasks</b>: the new task is there with an <b>AI</b> label.')}
-{img('22_analyst_verified', 'After Confirm: verified in the database, with a confirmation message.')}
-<h2>Checking its working</h2>
-{img('23_analyst_evidence', 'Click “Evidence” under an answer to see every tool call and its raw output.')}
-<h2>Good questions to try</h2>
-<table><tr><th style="width:52%">Question</th><th>What you will see</th></tr>
-<tr><td>Where do we stand against the base goal, and what is driving the gap?</td><td>Projection, gap and the main causes with numbers</td></tr>
-<tr><td>Which campaign has the worst acquisition economics? Should we stop it?</td><td>Cost comparison and a stop/keep recommendation</td></tr>
-<tr><td>How much additional budget would we need to reach the stretch target?</td><td>A calculated amount, with and without fixing confirmations, split by campaign</td></tr>
-<tr><td>Which experiments have hit a scale or stop threshold?</td><td>Each experiment's verdict and value</td></tr>
-<tr><td>Is the short sign-up form working, and what is it worth if we roll it out?</td><td>Both versions' completion rates, the +15.5-point lift and about +107 attendees</td></tr>
-<tr><td>How much would an ambassador with 30 verified attendees earn?</td><td>₹1,175, with the slab breakdown 10×₹30 + 15×₹40 + 5×₹55</td></tr>
-<tr><td>Which college sent the most registrations?</td><td>An honest “we don't record that”, plus how to start collecting it</td></tr>
-<tr><td>(on 2025) Why did CampusFest 2025 miss its attendee goal?</td><td>The four root causes, ranked by attendees lost</td></tr>
-<tr><td>(on 2025) How many people attended both days?</td><td>725, from a query on the person-level data</td></tr></table>
-{note('The analyst works on whichever edition and date are selected in the top bar. Switch to 2025 to ask about the historical data. Use <b>New conversation</b> to start fresh.')}""")
+S.append(f"""<h1>8. Experiments</h1>
+{img('19_experiments', 'Experiments, grouped by decision due, running, planned and decided.')}
+<p>Every bet has one main number, with a <b>scale</b> line and a <b>stop</b> line agreed in advance. The coloured bar shows where the number is now. A verdict only appears once there is enough data (the “Enough data?” bar). For the form test, a line says whether the difference is likely to be chance.</p>
+{img('20_decision', 'Recording a decision saves who decided, when, and a snapshot of the numbers, then offers a follow-up task.')}
+<p>Only the marketing head can record decisions. The <b>Learnings</b> tab keeps what each decided experiment taught, plus the 2025 lessons.</p>""")
 
-S.append(f"""<h1>8. The sign-up form prototype</h1>
-<p>This is the page a student would use to register. Half of 2025's form starts were abandoned, so we built a shorter version and test it against the old one. Open it from <b>Sign-up form (prototype)</b> in the menu, or <b>Open the form prototype</b> on the Analytics page.</p>
-{note('Nothing you type here is saved. The page only records anonymous steps (opened, started, finished) and how you signed in, to feed experiment X6. Use the switch in the dark banner to change between the two versions.')}
-<h2>Version A: the old form</h2>
-{img('32_form_a', 'The old form: nine mandatory fields on one page, plus a terms checkbox.')}
-<h2>Version B: the short form</h2>
-{img('33_form_b1', 'Step 1: a progress bar, one-tap Google or WhatsApp sign-in, or just name and mobile number.')}
-{steps('Tap <b>Continue with Google</b> or <b>Continue with WhatsApp</b> to skip typing, or enter your name and a 10-digit mobile number and press <b>Continue</b>.', 'Step 2: start typing your college (suggestions appear) and tap your year.', 'Press <b>Register free</b>. The confirmation screen asks you to reply YES on WhatsApp and gives you a referral link.')}
-{img('34_form_b2', 'Step 2: two quick questions. The progress bar shows you are almost done.')}
-{img('35_form_b3', 'Done: the confirmation step and the “bring 3 friends” referral link connect the form to the other bets.')}
-{tip('Add <b>?v=A</b> or <b>?v=B</b> to the page address to force a version, for example <b>#/register?v=B</b>. In the prototype the one-tap buttons show what would happen; a real launch would plug in Google sign-in and a WhatsApp verification service.')}""")
+S.append(f"""<h1>9. AI analyst</h1>
+{img('21_analyst', 'The ask box and starter questions are at the top of the page.')}
+{steps('Type a question, or click a starter question. The starters change with who you are and with today’s alerts.', 'Wait 20–40 seconds; the page shows what the analyst is doing.', 'Read the answer. Every number comes from a tool: open <b>Evidence</b> to check it.', 'If the analyst proposes a change (such as a task), click <b>Confirm</b>, <b>Edit first</b> or <b>Dismiss</b>. Nothing changes until you confirm, and the result is checked against the database.')}
+{img('22_answer', 'An answer with a proposed task. During a conversation the ask box stays at the bottom with follow-up questions.')}
+{note('Answers can be pinned to Home or copied. Recent conversations are kept on the analyst page. The 2025 data is read-only for the AI too.')}""")
 
-S.append(f"""<h1>9. Data &amp; settings</h1>
-{img('24_data', 'Data sources, cleaning steps, metric definitions, assumptions and recent activity.')}
-<p>Use this page to answer “where does this number come from?”. It lists every table with its row count, the seven cleaning steps applied to the 2025 data, the exact definition of every metric, the six assumptions that are not facts, and a live log of changes.</p>
-<h2>Resetting the demo</h2>
-{img('25_reset', 'Reset demo always asks for confirmation first.')}
-{steps('Click <b>Reset demo</b> (top right).', 'Read the warning: it removes everything you created for Mumbai 2027 and restores the original simulated data.', 'Click <b>Reset demo</b> again to confirm. The 2025 data is never affected.')}
-{tip('Reset after every demo, so the next person starts from the same clean state.')}""")
+S.append(f"""<h1>10. Finance, operations and leadership</h1>
+<h2>Budget (Kavya, finance)</h2>
+{img('31_budget', 'Budget: spend against an even burn, cost per attendee vs 2025, the stretch reserve and ambassador pay owed.')}
+<p><b>Export for accounts</b> downloads the per-campaign table as CSV; <b>Print</b> makes a PDF. The stretch reserve unlocks only when the scale rules for X1 and X3 are met.</p>
+<h2>Event operations (Rohan, venue)</h2>
+{img('32_ops', 'Expected footfall per day and entry slot against the 2,600 venue limit.')}
+<p>Three scenarios (expected now, base goal, stretch) use 2025's day and time-slot pattern. The after-4 pm slot on day 1 is flagged because it took 42% of 2025 entries.</p>
+<h2>Status summary and weekly report (festival director)</h2>
+{img('33_share', 'The read-only status summary.')}
+{img('25_report', 'The weekly report. Present opens it full-screen (arrow keys move between sections); Print or save as PDF replaces an emailed report.')}""")
 
-S.append(f"""<h1>10. Looking back at 2025, and time travel</h1>
-{img('26_historical', '2025 · historical: the final, observed result of 2,050 verified attendees against a goal of 2,200.')}
-<h2>Why 2025 missed: the root-cause card</h2>
-{img('36_rca', 'At the bottom of the 2025 Overview: each cause of the 150 shortfall, measured in attendees lost.')}
-<p>Each bar compares a group with the best comparable group in the person-level records. For example, paid-ad and influencer sign-ups showed up at 50% while everyone else showed up at 80%. That alone cost <b>306 attendees</b>, twice the gap. Each line also names the bet that fixes it. The causes overlap, so the numbers don't add up to a total.</p>
-{steps('Click <b>2025 · historical</b> in the top bar.', 'The date defaults to 20 April 2025 (after the festival), so you see final results.',
-       'Change the <b>As of</b> date to an earlier day, for example 1 March 2025.')}
-{img('27_replay', 'Replaying 1 March 2025: the launch goal of 1,800 applies and no attendance is shown yet.')}
-{note('In the replay you can already see Creator Partners flagged as expensive on 1 March, weeks before the festival. That is exactly the early warning the dashboard is designed to give.')}""")
+S.append(f"""<h1>11. Data &amp; settings, and 2025</h1>
+{img('23_settings', 'Settings: targets with a preview of their effect, the team, ambassador pay slabs and alert rules.')}
+<table><tr><th style="width:26%">Tab</th><th>What it shows</th></tr>
+<tr><td>Settings</td><td>Targets, team, slabs, rules (only the head can change them)</td></tr>
+<tr><td>Data freshness</td><td>When each campaign's results were last logged</td></tr>
+<tr><td>Sources and definitions</td><td>Where every number comes from, cleaning steps, glossary and assumptions</td></tr>
+<tr><td>Change log</td><td>Every change anyone made, with <b>Revert</b> for simple fields</td></tr>
+<tr><td>Demo tools</td><td>Type RESET to restore the demo to its starting state</td></tr></table>
+{img('24_changelog', 'The change log.')}
+<h2>Looking back at 2025</h2>
+{img('26_2025', 'Switching to “2025 · final, read-only”. Pick an earlier date to replay what the 2025 team could see.')}
+{img('27_rca', 'Why 2025 missed its goal by 150: the causes, ranked, each with the 2027 bet that addresses it.')}""")
 
-S.append(f"""<h1>11. On a phone, and quick answers</h1>
-<div class="two">{img('28_mobile', 'The Overview on a phone. Tap ☰ to open the menu.', 'phone')}
+S.append(f"""<h1>12. Outside the team</h1>
+<p>These pages open without picking a person, from links on the sign-in screen.</p>
+<div class="two">{img('34_amb', 'An ambassador’s own page (Riya, #1 of 28): sign-ups, expected pay, slab and invite link.', 'half')}
+<div><h2>The student sign-up form (prototype)</h2>
+<p>Used for experiment X6. It shows version A or B; nothing typed is saved, only anonymous steps (viewed, started, finished). It works in English, Hindi and Marathi, and an invite link (<b>?ref=RIYA10</b>) shows who invited the student.</p>
+{note('Version A is a typical long form. The 2025 form design is not in the data, so this layout is an assumption, and it is labelled that way in the app.')}</div></div>
+<div class="two">{img('35_form_a', 'Version A: a typical long form (assumed).', 'half')}{img('36_form_b1', 'Version B, step 1: one-tap Google or WhatsApp, or name and phone.', 'half')}</div>
+{img('37_form_b2', 'Version B, step 2: college, year and day.')}""")
+
+S.append(f"""<h1>13. On a phone, and quick answers</h1>
+<div class="two">{img('38_phone', 'My work on a phone. The bar at the bottom holds the main pages; ☰ opens the full menu.', 'phone')}
 <div><h2>Quick recipes</h2>
-<table><tr><th style="width:44%">I want to…</th><th>Go to</th></tr>
-<tr><td>Know if we are on track</td><td>Overview → North Star card</td></tr>
-<tr><td>Find the biggest problem</td><td>Overview → Needs attention, or Analytics → red funnel bar</td></tr>
-<tr><td>Compare campaigns</td><td>Analytics → comparison table (sort by cost)</td></tr>
-<tr><td>Pause a campaign</td><td>Campaigns → status drop-down</td></tr>
-<tr><td>Add today's results</td><td>Campaign detail → Log results</td></tr>
-<tr><td>Assign work</td><td>Tasks → New task</td></tr>
+<table><tr><th style="width:46%">I want to…</th><th>Go to</th></tr>
+<tr><td>See what I must decide</td><td>Home → decisions strip (head)</td></tr>
+<tr><td>Log today's numbers</td><td>My work → Log results</td></tr>
+<tr><td>Give an alert an owner</td><td>Home or My work → Needs attention</td></tr>
+<tr><td>Pause a campaign</td><td>Campaigns → switch next to the name</td></tr>
+<tr><td>Change several budgets</td><td>Campaigns → edit cells → Review and publish</td></tr>
+<tr><td>Assign work</td><td>Tasks → Quick add</td></tr>
 <tr><td>Decide on a bet</td><td>Experiments → Record decision</td></tr>
-<tr><td>Get an explanation</td><td>AI Growth Analyst</td></tr>
-<tr><td>Check the sign-up form</td><td>Analytics → Sign-up form card</td></tr>
-<tr><td>Work out ambassador pay</td><td>Campus Ambassadors (rail corridors) → pay calculator</td></tr>
-<tr><td>See why 2025 missed</td><td>2025 · Overview → root-cause card</td></tr>
-<tr><td>Start over</td><td>Data &amp; settings → Reset demo</td></tr></table></div></div>
+<tr><td>Get an explanation</td><td>AI analyst, or “Why?” on any alert</td></tr>
+<tr><td>Share status</td><td>Home → Copy status link, or Weekly report</td></tr>
+<tr><td>See why 2025 missed</td><td>2025 · Home → root-cause card</td></tr>
+<tr><td>Be someone else</td><td>Initials (top right) → Switch user</td></tr>
+<tr><td>Start over</td><td>Data &amp; settings → Demo tools</td></tr></table></div></div>
 <h2>Troubleshooting</h2>
 <table><tr><th style="width:36%">If you see…</th><th>Do this</th></tr>
-<tr><td>A blank or stale page</td><td>Refresh the browser (Ctrl/Cmd + Shift + R)</td></tr>
-<tr><td>“Historical records are read-only”</td><td>That's intended. Switch to Mumbai 2027 to edit</td></tr>
-<tr><td>The analyst says the model is busy</td><td>Google's Gemini is under heavy load. Wait a moment and ask again; the dashboard keeps working</td></tr>
-<tr><td>Numbers changed unexpectedly</td><td>Someone edited the demo. Use Reset demo</td></tr></table>""")
+<tr><td>A button is missing</td><td>Your person can't do that. Switch user to the marketing head</td></tr>
+<tr><td>“Real 2025 data. Nothing here can be edited.”</td><td>That's intended. Switch to Mumbai 2027 to edit</td></tr>
+<tr><td>The analyst says the model is busy</td><td>Google's Gemini is under load. Wait and ask again; the dashboard keeps working</td></tr>
+<tr><td>Numbers changed unexpectedly</td><td>Someone edited the demo. Check the change log, or reset the demo</td></tr></table>""")
 
 CSS = """
 @page { size: A4; margin: 16mm 15mm 16mm 15mm; }

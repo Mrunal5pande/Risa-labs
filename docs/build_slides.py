@@ -111,7 +111,7 @@ def slide3():
             ('College councils', 'Councils signed per week', 'Registrations vs plan', '≥ 110%', '< 80%', 'Weekly'),
             ('Campus ambassadors (rail corridors)', 'Ambassadors past the 10-attendee slab', 'Registrations vs plan', '≥ 100%', '< 75%', 'Weekly'),
             ('Show-up Engine', 'Share confirmed within 72 hours', 'Confirmation rate, 7 days', '≥ 95%', '< 85%', 'Twice weekly'),
-            ('Short sign-up form', 'One-tap share; step-2 drop-off', 'Completion vs old form', '≥ +5 pts', '< 0 pts', 'Daily'),
+            ('Short sign-up form', 'One-tap share; step-2 drop-off', 'Completion vs long form', '≥ +5 pts', '< 0 pts', 'Daily'),
             ('Paid retargeting', 'Confirmation rate of paid registrants', '₹ per projected attendee', '≤ ₹160', '> ₹220', 'Every 3 days')]
     trs = ''.join(f"<tr><td class='b'>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td class='r good b'>{r[3]}</td><td class='r bad b'>{r[4]}</td><td>{r[5]}</td></tr>" for r in rows)
     steps = [('1 · Measure', 'Daily results per campaign'), ('2 · Detect', 'Engine flags pace, confirmation and cost breaks'),

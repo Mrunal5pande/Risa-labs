@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useStore } from './store'
-import { snapshot, evaluateExperiment, type Filters } from './metrics'
+import { snapshot, evaluateExperiment, addDays, type Filters, type Snapshot } from './metrics'
+import { num, pct, inr } from './format'
 
 export function useSnap(filters?: Filters) {
   const s = useStore()
@@ -10,6 +11,39 @@ export function useSnap(filters?: Filters) {
     return snapshot({ edition: s.edition, campaigns: s.campaigns, facts: s.facts, targets: s.targets, asOf: s.asOf, filters, formEvents: s.formEvents })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.edition, s.campaigns, s.facts, s.targets, s.asOf, s.formEvents, key])
+}
+
+/** Snapshot at another date (for week-on-week comparisons). */
+export function useSnapAt(asOf: string | null, filters?: Filters) {
+  const s = useStore()
+  const key = JSON.stringify(filters || {})
+  return useMemo(() => {
+    if (!s.edition || !asOf || asOf < s.edition.campaign_start) return null
+    return snapshot({ edition: s.edition, campaigns: s.campaigns, facts: s.facts, targets: s.targets, asOf, filters, formEvents: s.formEvents })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.edition, s.campaigns, s.facts, s.targets, asOf, s.formEvents, key])
+}
+export const usePrevWeek = (filters?: Filters) => { const s = useStore(); return useSnapAt(s.asOf ? addDays(s.asOf, -7) : null, filters) }
+
+/** Plain-English weekly summary built only from engine numbers (no AI), like Google Analytics' insight cards. */
+export function weeklySummary(now: Snapshot, prev: Snapshot | null): string[] {
+  const out: string[] = []
+  const goal = now.targets.primary
+  if (now.phase === 'post-event') {
+    out.push(`Final result: ${num(now.actualAttendees)} verified attendees${goal ? ` against a goal of ${num(goal.attendee_goal)}` : ''}, on ${inr(now.totals.spend_inr)} of spend.`)
+    return out
+  }
+  if (goal) out.push(`Expected attendees ${num(now.projectedAttendees)} of ${num(goal.attendee_goal)}${prev ? `, ${now.projectedAttendees >= prev.projectedAttendees ? 'up' : 'down'} ${num(Math.abs(now.projectedAttendees - prev.projectedAttendees))} on last week` : ''}.`)
+  if (prev) {
+    const wk = now.totals.new_regs - prev.totals.new_regs
+    out.push(`${num(wk)} sign-ups this week; ${pct(now.totals.new_regs / Math.max(1, (goal?.registration_goal || 1) * now.planShare))} of where the plan expects us to be.`)
+    const movers = now.campaigns.filter(m => !m.campaign.is_system).map(m => { const p = prev.campaigns.find(x => x.campaign.id === m.campaign.id); return { m, d: m.totals.new_regs - (p?.totals.new_regs || 0) } }).sort((a, b) => b.d - a.d)
+    if (movers[0]?.d > 0) out.push(`Most sign-ups this week: ${movers[0].m.campaign.name} (${num(movers[0].d)}).`)
+  }
+  if (now.confirmation7d !== null && now.confirmation7d < 0.85) out.push(`Confirmations are the biggest risk: only ${pct(now.confirmation7d)} of last week’s sign-ups confirmed (usually about 96%).`)
+  const worst = now.campaigns.filter(m => m.health === 'bad')
+  if (worst.length) out.push(`Needs action: ${worst.map(m => m.campaign.name).join(', ')}.`)
+  return out
 }
 
 export function useExperimentEvals() {

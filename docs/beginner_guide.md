@@ -92,7 +92,7 @@ A root-cause analysis (RCA) asks *why* a result happened, not just *what* happen
 
 **In plain words:** the festival didn't fail because too few people heard about it. It failed because money went to channels whose sign-ups didn't come, and nobody reminded early sign-ups to come. (These causes overlap, so you can't simply add the numbers up.)
 
-The app shows this as a card on the 2025 Overview, and the AI can explain it.
+The app shows this as a card on the 2025 Home page, and the AI can explain it.
 
 # Part 5: The city, Mumbai
 
@@ -169,9 +169,9 @@ In 2025, half the people who started the form gave up. The new form:
 - offers **one-tap "Continue with Google" or "Continue with WhatsApp"**, so no typing of name, email or phone;
 - asks only **4 things instead of 9**: name, phone, college and year.
 
-We built it as a working **prototype** inside the app (the "Sign-up form (prototype)" page). It randomly shows either the old 9-field form (A) or the new short form (B), and counts how many people start and finish each. That is called an **A/B test**. It never saves what you type, only anonymous counts.
+We built it as a working **prototype** inside the app (the "Sign-up form (prototype)" page). It randomly shows either a typical long (assumed) form (A) or the new short form (B), and counts how many people start and finish each. That is called an **A/B test**. It never saves what you type, only anonymous counts.
 
-**Result of the pilot week (simulated):** the old form 50.7% finished, the new form 66.1%, **15.5 points better**. Using it for everyone from now on would add about **107 attendees**. We don't count this in the 2,650 target until it's proven with real traffic.
+**Result of the pilot week (simulated):** the long form (assumed) 50.7% finished, the new form 66.1%, **15.5 points better**. Using it for everyone from now on would add about **107 attendees**. We don't count this in the 2,650 target until it's proven with real traffic.
 
 ## Slide 3: How will we know it's working?
 
@@ -188,7 +188,7 @@ Each bet also has an **early signal** that warns us within days, not at the end.
 | College councils | Councils signed per week | ≥ 110% of plan | < 80% |
 | Campus ambassadors (rail corridors) | Ambassadors past the 10-person slab | ≥ 100% of plan | < 75% |
 | Show-up Engine | Share confirmed within 72 hours | ≥ 95% confirmation | < 85% |
-| Short sign-up form | Share using one-tap sign-in | ≥ 5 points better than the old form | Worse than the old form |
+| Short sign-up form | Share using one-tap sign-in | ≥ 5 points better than the long form | Worse than the long form |
 | Paid retargeting | Confirmation rate of paid registrants | ≤ ₹160 per attendee | > ₹220 |
 
 **Check-in points:**
@@ -203,25 +203,37 @@ Each bet also has an **early signal** that warns us within days, not at the end.
 
 It's a real website: **https://mrunal5pande.github.io/Risa-labs/**
 
+**First, pick who you are.** Opening the app shows "Who are you today?". Different people need different screens, so each person gets their own start page and buttons (there is no password; it's a demo):
+
+- **Mrunal, marketing head:** starts on **Home**, with a strip of "decisions waiting" at the top. Can do everything.
+- **Meera, Arjun, Nisha, Dev, coordinators:** start on **My work**: only their own campaigns, tasks and alerts, plus a grid to log today's numbers.
+- **Kavya, finance:** starts on **Budget** (spend vs plan, cost per attendee, export for accounts).
+- **Rohan, venue and operations:** starts on **Event operations** (how many people per day and per entry slot vs the 2,600 limit).
+- **Festival director:** a one-page read-only **Status summary** and the weekly report.
+
+You can switch person any time from your initials in the top-right corner.
+
 At the top you can switch between two "editions":
 
-- **2025 · historical:** the real data RISA gave us. It **cannot be edited**; the database blocks any change.
-- **Mumbai 2027 · live:** our plan, with **simulated** data up to a pretend "today" of 24 Jan 2027, so you can see what running a live campaign looks like.
+- **2025 · final, read-only:** the real data RISA gave us. It **cannot be edited**; the database blocks any change.
+- **Mumbai 2027 · live plan:** our plan, with **simulated** data up to a pretend "today" of 24 Jan 2027, so you can see what running a live campaign looks like.
 
-There's also an **"as of" date** at the top. Change it to go back in time and see what the team would have seen on that day, without "knowing the future".
+There's also a **"Data up to end of" date** at the top. Change it to go back in time and see what the team would have seen on that day, without "knowing the future". The bell is an **inbox**: in a real setup these alerts would also go out by email or WhatsApp; here they stay in the app.
 
 **The pages:**
 
 | Page | What it does |
 |---|---|
-| Overview | The headline view: main number (projected attendees vs goal), registrations vs plan, budget spent, a "Needs attention" list of warnings, the funnel, a campaign ranking, a confirmation health chart, and upcoming tasks |
-| Growth analytics | The deeper analysis. Filter by campaign, channel, status or date, and every chart updates. Shows the biggest bottleneck, weekly trends, a sortable comparison table, money spent vs results, and a forecast |
-| Campaigns | Create, edit and delete campaigns, change their status, set budgets and targets. Click one for details, notes, change history, and a "Log results" button to type in daily numbers |
-| Tasks | A to-do list with owner, priority, due date and dependencies. Views for all / mine / overdue / next 7 days / completed. Tasks created by the AI are labelled "AI" |
-| Experiments | Each bet's rule shown as a gauge (red / yellow / green) with the current value and a verdict: Scale, Hold, Stop, or Not enough data. "Record decision" logs what you decided and why |
-| AI Growth Analyst | The chatbot (explained in Part 8) |
-| Data & settings | Where each number comes from, how the data was cleaned, definitions of every metric, assumptions, a log of all changes, and a "Reset demo" button that restores the original data |
-| Sign-up form (prototype) | The registration page a student would see, with the old and the new form, feeding the A/B test |
+| Home | The headline view: decisions waiting, this week in brief, expected attendees vs goal, sign-ups vs plan, budget, "Needs attention" alerts you can assign, snooze or close, the funnel, a campaign ranking and confirmation health |
+| My work | A coordinator's own page: today's checklist, a quick grid to log results, their campaigns, alerts and tasks |
+| Analytics | The deeper analysis in tabs (overview, acquisition, sign-up form, show-up, forecast). Filter by campaign, channel, status or date, and every chart updates |
+| Campaigns | One table to switch campaigns on or off, edit owners and budgets (then "Review and publish"), automated rules that watch the guardrails, and a detail page per campaign with daily results, notes and the ambassador leaderboard |
+| Tasks | A to-do list, a board and a timeline, with owner, priority, due date, dependencies and comments. Tasks show where they came from (an alert, an experiment, the AI) |
+| Experiments | Each bet's rule shown as a gauge (red / yellow / green) with the current value and a verdict: Scale, Hold, Stop, or Not enough data. "Record decision" logs who decided, when and why |
+| AI analyst | The chatbot (explained in Part 8). The question box is at the top of the page |
+| Budget, Event operations, Status summary, Weekly report | The pages for finance, the venue team and leadership. The weekly report can be presented full-screen or saved as a PDF |
+| Data & settings | Targets, team and rules; where each number comes from; definitions; a log of all changes (with undo); and a "Reset demo" button |
+| Sign-up form (prototype) | The registration page a student would see: version A (a typical long form, assumed, since the 2025 form design isn't in the data) and the short version B, feeding the A/B test |
 
 **What the Mumbai demo shows (on purpose).** We planted realistic problems in the simulated data for the product to catch:
 
@@ -307,21 +319,23 @@ The engine is the same code the dashboard uses, so the chatbot and the dashboard
 - All data is fake (RISA's), and the Mumbai in-progress numbers are simulated by us.
 - The biggest assumption is the show-up boost from the Show-up Engine.
 - "Which campaign gets credit" is based on first contact. That shows association, not proof that the campaign *caused* the visit.
-- Anyone with the link can edit the Mumbai data, which is why there's a Reset button.
+- Anyone with the link can edit the Mumbai data, which is why there's a Reset button. Picking a person only changes the screen, not what the database allows.
+- Nothing is emailed or sent on WhatsApp; the in-app inbox shows what would be sent.
 - The AI depends on Gemini being available.
 - The one-tap Google and WhatsApp buttons are simulated in the prototype; a real launch would plug in Google sign-in and a WhatsApp verification service.
 - The form pilot week is simulated. The ambassador pay estimate assumes how results spread across ambassadors.
 
 # Part 12: How to demo it in an interview
 
-1. Open the **Overview** and say: "Registrations are on plan, but projected attendees are 83% of goal. Something is wrong with quality, not volume."
+1. Pick **Mrunal (marketing head)** on the sign-in screen. On **Home**, point at the decisions strip, then say: "Registrations are on plan, but projected attendees are 83% of goal. Something is wrong with quality, not volume."
 2. Open **Analytics** and say: "The bottleneck is confirmation: 62% in the last 7 days versus a 95.8% baseline."
 3. Open the **AI Analyst** and ask the bottleneck question. It finds the WhatsApp change and proposes a task. Click **Confirm**.
 4. Open **Tasks** and show the new AI task.
 5. Open **Experiments** and say: "Referrals hit their scale rule; paid ads hit their stop rule; the short sign-up form hit its scale rule."
-6. Open **Sign-up form (prototype)** and show the old form versus the 2-step one-tap form. Then open **Campus Ambassadors (rail corridors)** and type 30 into the pay calculator.
+6. Open **Sign-up form (prototype)** and show the long form (assumed) versus the 2-step one-tap form. Then open **Campus Ambassadors (rail corridors)** and type 30 into the pay calculator.
 7. Switch to **2025** and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals. And here's the root cause of the miss."
-8. Afterwards, click **Reset demo** under Data & settings.
+8. Switch user to **Meera** to show a coordinator's page, and to **Kavya** for the finance view.
+9. Afterwards, click **Reset demo** under Data & settings.
 
 **Links**
 

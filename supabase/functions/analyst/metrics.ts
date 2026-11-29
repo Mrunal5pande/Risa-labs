@@ -34,14 +34,16 @@ export type Experiment = {
   scale_threshold: number; stop_threshold: number; min_sample: number; sample_metric: 'new_regs' | 'spend_inr' | 'reg_starts';
   leading_indicator: string | null; review_cadence: string | null; if_better: string | null; if_worse: string | null;
   status: string; start_date: string | null; review_date: string | null; decision_note: string | null; origin: string;
+  decided_by?: string | null; decided_at?: string | null; decision_snapshot?: any;
 }
 export type Task = {
   id: string; edition_id: string; campaign_id: string | null; title: string; description: string | null; owner_id: string | null;
   priority: 'urgent' | 'high' | 'medium' | 'low'; status: 'todo' | 'in_progress' | 'blocked' | 'done'; due_date: string | null;
   depends_on: string | null; notes: string | null; origin: string; ai_action_id: string | null; created_at: string; updated_at: string; completed_at: string | null;
+  recurrence?: 'none' | 'weekly'; blocked_reason?: string; source?: string;
 }
 export type MetricKey = 'pace_vs_plan' | 'confirmation_rate_7d' | 'cost_per_reg' | 'cost_per_projected_attendee' | 'form_completion_lift'
-/** One anonymous step on the registration form (no personal data). A = old 9-field form, B = short form with one-tap sign-in. */
+/** One anonymous step on the registration form (no personal data). A = a typical long form (assumed; the 2025 form design is not in the data), B = short form with one-tap sign-in. */
 export type FormEvent = { session_id: string; variant: 'A' | 'B'; step: 'view' | 'start' | 'step2' | 'complete'; method: string | null; at: string; origin: string; edition_id: string }
 
 /** Assumptions, all labelled in the UI and README. */
@@ -134,7 +136,39 @@ export type Snapshot = {
   formTest: FormTest | null
 }
 export type FormArm = { variant: 'A' | 'B'; views: number; starts: number; step2: number; completes: number; startRate: number | null; completion: number | null; oneTap: number; prototype: number }
-export type FormTest = { arms: { A: FormArm; B: FormArm }; lift: number | null; sample: number; from: string | null; to: string | null; rollout: { extraRegs: number; extraAttendees: number } | null }
+export type FormTest = { arms: { A: FormArm; B: FormArm }; lift: number | null; sample: number; from: string | null; to: string | null; rollout: { extraRegs: number; extraAttendees: number } | null; pValue: number | null }
+
+/** Two-sided p-value of a two-proportion z-test (pooled). Null when either arm has no starts. */
+export function twoProportionP(x1: number, n1: number, x2: number, n2: number): number | null {
+  if (n1 <= 0 || n2 <= 0) return null
+  const p = (x1 + x2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
+  if (se === 0) return null
+  const z = Math.abs(x2 / n2 - x1 / n1) / se
+  // Abramowitz-Stegun approximation of the normal CDF tail
+  const t = 1 / (1 + 0.2316419 * z), d = 0.3989423 * Math.exp(-z * z / 2)
+  const tail = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
+  return Math.min(1, 2 * tail)
+}
+export const confidenceWords = (p: number | null) => p === null ? 'not enough data' : p < 0.01 ? 'very unlikely to be chance' : p < 0.05 ? 'unlikely to be chance' : p < 0.2 ? 'could still be chance' : 'probably chance'
+
+/** Automated rules (Meta Ads Manager style): evaluated on the snapshot; actions are proposed, a person applies them. */
+export type Rule = { id: string; edition_id: string; name: string; campaign_id: string | null; metric: 'cost_per_projected_attendee' | 'pace_vs_plan' | 'confirmation_rate_7d' | 'opt_out_rate'; op: '>' | '<'; threshold: number; min_spend: number; action: 'pause' | 'alert'; enabled: boolean; origin: string }
+export type RuleHit = { rule: Rule; campaignId: string; campaignName: string; value: number }
+export function evaluateRules(rules: Rule[], s: Snapshot): RuleHit[] {
+  const out: RuleHit[] = []
+  if (s.phase !== 'in-flight') return out
+  for (const r of rules) {
+    if (!r.enabled || r.edition_id !== s.edition.id) continue
+    for (const m of s.campaigns) {
+      const c = m.campaign
+      if (c.is_system || (r.campaign_id && r.campaign_id !== c.id) || c.status !== 'active' || m.totals.spend_inr < r.min_spend) continue
+      const v = r.metric === 'cost_per_projected_attendee' ? m.costPerProjectedAttendee : r.metric === 'pace_vs_plan' ? m.paceVsPlan : r.metric === 'confirmation_rate_7d' ? m.confirmation7d : m.optOutRate
+      if (v === null || v === undefined) continue
+      if (r.op === '>' ? v > r.threshold : v < r.threshold) out.push({ rule: r, campaignId: c.id, campaignName: c.name, value: v })
+    }
+  }
+  return out
+}
 
 /** Variant comparison of the registration form. Counts each anonymous session once per step; respects the as-of date (IST). */
 export function formTest(events: FormEvent[], editionId: string, asOf: string): FormTest | null {
@@ -154,7 +188,7 @@ export function formTest(events: FormEvent[], editionId: string, asOf: string): 
   }
   const A = arm('A'), B = arm('B')
   const days = ev.map(e => ist(e.at)).sort()
-  return { arms: { A, B }, lift: A.completion !== null && B.completion !== null ? B.completion - A.completion : null, sample: Math.min(A.starts, B.starts), from: days[0], to: days[days.length - 1], rollout: null }
+  return { arms: { A, B }, lift: A.completion !== null && B.completion !== null ? B.completion - A.completion : null, sample: Math.min(A.starts, B.starts), from: days[0], to: days[days.length - 1], rollout: null, pValue: twoProportionP(A.completes, A.starts, B.completes, B.starts) }
 }
 
 function confirmationWindow(rows: Fact[], end: string, days: number, minRegs = 30) {
@@ -233,14 +267,14 @@ export function snapshot(args: {
     if (m.campaign.is_system || (m.totals.new_regs === 0 && m.totals.spend_inr === 0)) continue
     const reasons: string[] = []; let level: CampaignMetrics['health'] = 'good'
     const cpa = m.costPerProjectedAttendee
-    if (cpa && med && cpa > med * 1.75) { level = 'bad'; reasons.push(`cost per attendee ${Math.round(cpa)} vs median ${Math.round(med)}`) }
-    else if (cpa && med && cpa > med * 1.25) { level = 'watch'; reasons.push(`cost per attendee ${Math.round(cpa)} vs median ${Math.round(med)}`) }
+    if (cpa && med && cpa > med * 1.75) { level = 'bad'; reasons.push(`₹${Math.round(cpa)} per attendee vs ₹${Math.round(med)} for the typical campaign`) }
+    else if (cpa && med && cpa > med * 1.25) { level = 'watch'; reasons.push(`₹${Math.round(cpa)} per attendee vs ₹${Math.round(med)} for the typical campaign`) }
     if (m.paceVsPlan !== null && phase === 'in-flight') {
-      if (m.paceVsPlan < 0.8) { level = 'bad'; reasons.push(`registrations at ${Math.round(m.paceVsPlan * 100)}% of plan`) }
-      else if (m.paceVsPlan < 0.95 && level === 'good') { level = 'watch'; reasons.push(`registrations at ${Math.round(m.paceVsPlan * 100)}% of plan`) }
+      if (m.paceVsPlan < 0.8) { level = 'bad'; reasons.push(`sign-ups at ${Math.round(m.paceVsPlan * 100)}% of plan`) }
+      else if (m.paceVsPlan < 0.95 && level === 'good') { level = 'watch'; reasons.push(`sign-ups at ${Math.round(m.paceVsPlan * 100)}% of plan`) }
     }
     if (m.totals.new_regs === 0 && m.totals.spend_inr > 0 && m.campaign.channel === 'lifecycle') { level = 'n/a' }
-    m.health = level; m.healthReason = reasons.join('; ') || 'within plan and edition median economics'
+    m.health = level; m.healthReason = reasons.join('; ') || 'on plan, and no more expensive than the typical campaign'
   }
 
   // Targets in force as of the date
@@ -310,14 +344,14 @@ function alerts(s: Snapshot, eventDone: boolean): Alert[] {
   const goal = s.targets.primary?.attendee_goal
   if (goal && s.phase === 'in-flight') {
     const p = s.projectedAttendees / goal
-    if (p < 0.9) out.push({ id: 'pace', severity: 'critical', title: `Projected ${s.projectedAttendees.toLocaleString('en-IN')} attendees vs goal ${goal.toLocaleString('en-IN')}`, detail: `Projection is ${pct(p)} of the ${s.targets.primary!.version.toLowerCase()} goal. Gap: ${(goal - s.projectedAttendees).toLocaleString('en-IN')}.`, metric: 'projected_attendees', value: s.projectedAttendees })
+    if (p < 0.9) out.push({ id: 'pace', severity: 'critical', title: `Expected attendees ${s.projectedAttendees.toLocaleString('en-IN')}: ${(goal - s.projectedAttendees).toLocaleString('en-IN')} short of the ${goal.toLocaleString('en-IN')} goal`, detail: `Projection is ${pct(p)} of the ${s.targets.primary!.version.toLowerCase()} goal. Gap: ${(goal - s.projectedAttendees).toLocaleString('en-IN')}.`, metric: 'projected_attendees', value: s.projectedAttendees })
     else if (p < 1) out.push({ id: 'pace', severity: 'warning', title: `Projection ${pct(p)} of goal`, detail: `Gap of ${(goal - s.projectedAttendees).toLocaleString('en-IN')} attendees.`, metric: 'projected_attendees', value: s.projectedAttendees })
   }
   if (s.phase === 'post-event' && goal && eventDone) {
     out.push({ id: 'result', severity: s.actualAttendees >= goal ? 'info' : 'warning', title: `Final: ${s.actualAttendees.toLocaleString('en-IN')} verified unique attendees vs goal ${goal.toLocaleString('en-IN')}`, detail: `${pct(s.actualAttendees / goal)} of goal.`, metric: 'attendees', value: s.actualAttendees })
   }
   if (s.confirmation7d !== null && s.confirmationPrev7d !== null && s.phase === 'in-flight' && s.confirmationPrev7d - s.confirmation7d > 0.08) {
-    out.push({ id: 'confirm', severity: 'critical', title: `Confirmation rate fell to ${pct(s.confirmation7d)} (prior 7 days ${pct(s.confirmationPrev7d)})`, detail: 'Drop appears across channels at the same time, which points to a shared step (confirmation flow) rather than a channel problem.', metric: 'confirmation_rate_7d', value: s.confirmation7d })
+    out.push({ id: 'confirm', severity: 'critical', title: `Only ${pct(s.confirmation7d)} of last week’s sign-ups confirmed (${pct(s.confirmationPrev7d)} the week before)`, detail: 'Drop appears across channels at the same time, which points to a shared step (confirmation flow) rather than a channel problem.', metric: 'confirmation_rate_7d', value: s.confirmation7d })
   }
   if (s.budgetUsed !== null && s.phase === 'in-flight') {
     const timeShare = s.daysElapsed / s.daysTotal
