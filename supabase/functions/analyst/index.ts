@@ -256,10 +256,14 @@ async function gemini(model: string, base: any, key: string) {
   if (!res.ok && res.status === 400 && /thinking/i.test(JSON.stringify(res.body))) res = await geminiRaw(model, base, key)
   return res
 }
-async function geminiRaw(model: string, body: unknown, key: string) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-  const t = await r.json().catch(() => ({}))
-  return { ok: r.ok, status: r.status, body: t }
+async function geminiRaw(model: string, body: unknown, key: string, ms = 30000) {
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) })
+    const t = await r.json().catch(() => ({}))
+    return { ok: r.ok, status: r.status, body: t }
+  } catch (e) {
+    return { ok: false, status: 504, body: { error: { message: `timeout or network error after ${ms}ms: ${String((e as Error).message || e).slice(0, 80)}` } } }
+  }
 }
 
 async function chat(req: any) {
