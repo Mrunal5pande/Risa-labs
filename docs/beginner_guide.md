@@ -134,7 +134,7 @@ The one number an interviewer will challenge is the show-up rate rising from 68.
 |---:|---|---|---|
 | 1 | **Squad Referrals** | Registered students invite friends. They get a reward only when the friends actually attend | Test 2 weeks, then double down |
 | 2 | **College Partner Network** | Partner with student councils at ~150 nearby colleges, who bring groups with a named "captain" | Double down |
-| 3 | **Corridor Ambassadors** | Student ambassadors along two train routes, paid per person who actually attends, using **pay slabs** (see below) | Limited budget |
+| 3 | **Campus Ambassadors (rail corridors)** | Student ambassadors along two train routes, paid per person who actually attends, using **pay slabs** (see below) | Limited budget |
 | 4 | **Sign-up & Show-up Engine** | A **short one-tap sign-up form** (see below), then confirm sign-ups quickly, remind them a week before, release the waitlist, give time slots | Fund fully (it helps every channel) |
 | 5 | **Paid ads, retargeting only** | Ads only to people who already showed interest, paused if too expensive | Limited, with a cost limit |
 
@@ -186,7 +186,7 @@ Each bet also has an **early signal** that warns us within days, not at the end.
 |---|---|---:|---:|
 | Squad referrals | Invites per registrant by day 7 | ≤ ₹55 per registration | > ₹90 |
 | College councils | Councils signed per week | ≥ 110% of plan | < 80% |
-| Corridor ambassadors | Ambassadors past the 10-person slab | ≥ 100% of plan | < 75% |
+| Campus ambassadors (rail corridors) | Ambassadors past the 10-person slab | ≥ 100% of plan | < 75% |
 | Show-up Engine | Share confirmed within 72 hours | ≥ 95% confirmation | < 85% |
 | Short sign-up form | Share using one-tap sign-in | ≥ 5 points better than the old form | Worse than the old form |
 | Paid retargeting | Confirmation rate of paid registrants | ≤ ₹160 per attendee | > ₹220 |
@@ -319,7 +319,7 @@ The engine is the same code the dashboard uses, so the chatbot and the dashboard
 3. Open the **AI Analyst** and ask the bottleneck question. It finds the WhatsApp change and proposes a task. Click **Confirm**.
 4. Open **Tasks** and show the new AI task.
 5. Open **Experiments** and say: "Referrals hit their scale rule; paid ads hit their stop rule; the short sign-up form hit its scale rule."
-6. Open **Sign-up form (prototype)** and show the old form versus the 2-step one-tap form. Then open **Corridor Ambassadors** and type 30 into the pay calculator.
+6. Open **Sign-up form (prototype)** and show the old form versus the 2-step one-tap form. Then open **Campus Ambassadors (rail corridors)** and type 30 into the pay calculator.
 7. Switch to **2025** and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals. And here's the root cause of the miss."
 8. Afterwards, click **Reset demo** under Data & settings.
 

@@ -109,10 +109,10 @@ S.append(f"""<h1>4. Campaigns: managing the work</h1>
 {steps('Click <b>Log results</b> on a campaign.', 'Pick the date and type in that day’s spend, impressions, clicks, people, registrations, confirmations and opt-outs.',
        'Click <b>Save results</b>. The Overview and Analytics pages recalculate with your numbers.')}
 {tip('Logging the same day again replaces your earlier entry for that day, so you can correct mistakes. Your entries are kept separate from the simulated data.')}
-<h2>Ambassador pay slabs (Corridor Ambassadors only)</h2>
-{img('30_slabs', 'On the Corridor Ambassadors page: the pay slabs, a calculator for one ambassador, and the total for the campaign.')}
+<h2>Ambassador pay slabs (Campus Ambassadors (rail corridors) only)</h2>
+{img('30_slabs', 'On the Campus Ambassadors (rail corridors) page: the pay slabs, a calculator for one ambassador, and the total for the campaign.')}
 <p>Ambassadors are paid only for people who actually attend, and earn more per person as they bring more: <b>₹30</b> each for the first 10, <b>₹40</b> for the 11th to 25th, <b>₹55</b> from the 26th, up to <b>₹2,500</b>. Each rate applies only inside its slab, like income-tax slabs, so 11 people earn 10 × ₹30 + 1 × ₹40 = ₹340.</p>
-{steps('Open <b>Campaigns → Corridor Ambassadors</b> and scroll to <b>Ambassador pay slabs</b>.', 'Type a number in <b>One ambassador brings</b> to see their pay, the breakdown, what a flat ₹40 would pay, and how many more people they need for the next slab.', 'Read the right side: what the whole campaign pays at its current projection with slabs, against a flat ₹40.')}
+{steps('Open <b>Campaigns → Campus Ambassadors (rail corridors)</b> and scroll to <b>Ambassador pay slabs</b>.', 'Type a number in <b>One ambassador brings</b> to see their pay, the breakdown, what a flat ₹40 would pay, and how many more people they need for the next slab.', 'Read the right side: what the whole campaign pays at its current projection with slabs, against a flat ₹40.')}
 {note('The campaign total assumes how results spread across 40 ambassadors (a few bring many people, most bring a few), because 2025 did not record results per ambassador.')}""")
 
 S.append(f"""<h1>5. Tasks: who does what, by when</h1>
@@ -210,7 +210,7 @@ S.append(f"""<h1>11. On a phone, and quick answers</h1>
 <tr><td>Decide on a bet</td><td>Experiments → Record decision</td></tr>
 <tr><td>Get an explanation</td><td>AI Growth Analyst</td></tr>
 <tr><td>Check the sign-up form</td><td>Analytics → Sign-up form card</td></tr>
-<tr><td>Work out ambassador pay</td><td>Corridor Ambassadors → pay calculator</td></tr>
+<tr><td>Work out ambassador pay</td><td>Campus Ambassadors (rail corridors) → pay calculator</td></tr>
 <tr><td>See why 2025 missed</td><td>2025 · Overview → root-cause card</td></tr>
 <tr><td>Start over</td><td>Data &amp; settings → Reset demo</td></tr></table></div></div>
 <h2>Troubleshooting</h2>

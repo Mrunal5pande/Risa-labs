@@ -59,7 +59,7 @@ Challenge B has one clean insight: all 24 confirmed partnerships came from warm,
 |---|---|---:|---:|---:|---:|---|
 | 1 | B3 Squad Referrals: the reward unlocks only when friends are admitted | ₹45,000 | 565 | ₹80 | 68 | Test for 2 weeks, then double down |
 | 2 | B1 College Partner Network: council contingents with a named captain | ₹80,000 | 825 | ₹97 | 63 | Double down |
-| 3 | B4 Corridor Ambassadors: slab pay per verified attendee (₹30 / ₹40 / ₹55, see §3.2) | ₹50,000 | 480 | ₹104 | 44 | Limited |
+| 3 | B4 Campus Ambassadors (rail corridors): slab pay per verified attendee (₹30 / ₹40 / ₹55, see §3.2) | ₹50,000 | 480 | ₹104 | 44 | Limited |
 | 4 | B2 Sign-up & Show-up Engine: short one-tap sign-up form (§3.3), confirm, re-confirm, waitlist release, timed slots | ₹35,000 | 167 | ₹210 | 28 | Fund fully (enabler) |
 | 5 | B5 Paid social, retargeting only | ₹40,000 | 252 | ₹159 | 26 | Limited, gated by cost per attendee |
 

@@ -15,7 +15,7 @@ def inr(n):
 base_att, str_att = B['total']['att'], S['total']['att']
 mix_show = (P['no_engine_total'] - 150) / B['total']['regs']
 base_show = (base_att - 150) / B['total']['regs']
-CH = [('College Partnerships', 'College councils'), ('Student Referrals', 'Squad referrals'), ('Campus Ambassadors', 'Corridor ambassadors'),
+CH = [('College Partnerships', 'College councils'), ('Student Referrals', 'Squad referrals'), ('Campus Ambassadors', 'Campus ambassadors (rail corridors)'),
       ('Paid Social', 'Paid retargeting'), ('Organic Search', 'Organic search'), ('Community Groups', 'Community groups')]
 
 CSS = """
@@ -87,7 +87,7 @@ def slide2():
             'B4': 'Two rail corridors; slab pay ₹30 / ₹40 / ₹55 per verified attendee', 'B2': 'Short one-tap sign-up form; confirm, re-confirm, release waitlist',
             'B5': 'Warm audiences only; paused above ₹220 per attendee'}
     dec = {'B3': ('Double down', 't-dd'), 'B1': ('Double down', 't-dd'), 'B4': ('Limited', 't-lim'), 'B2': ('Fund fully: enabler', 't-en'), 'B5': ('Limited, gated', 't-test')}
-    rows = ''.join(f"""<tr><td class="b">{i}</td><td><b>{b['name'].split(' (')[0]}</b><span class="sub">{line[b['id']]}</span></td><td class="r">{inr(b['budget'])}</td><td class="r b">+{f(b['contrib'])}</td><td class="r">{inr(b['budget']/b['contrib'])}</td><td class="r b ind">{b['score']:.0f}</td><td><span class="tag {dec[b['id']][1]}">{dec[b['id']][0]}</span></td></tr>""" for i, b in enumerate(order, 1))
+    rows = ''.join(f"""<tr><td class="b">{i}</td><td><b>{b['name'] if b['id'] == 'B4' else b['name'].split(' (')[0]}</b><span class="sub">{line[b['id']]}</span></td><td class="r">{inr(b['budget'])}</td><td class="r b">+{f(b['contrib'])}</td><td class="r">{inr(b['budget']/b['contrib'])}</td><td class="r b ind">{b['score']:.0f}</td><td><span class="tag {dec[b['id']][1]}">{dec[b['id']][0]}</span></td></tr>""" for i, b in enumerate(order, 1))
     return f"""<section class="slide">{head(2, 'Where will we place our bets?', 'Double down on referrals and college councils; cut the two channels that bought 2025’s most expensive attendees')}
 <div class="content" style="grid-template-columns: 1.75fr 1fr">
   <div><h2>Five bets, ranked</h2>
@@ -109,7 +109,7 @@ def slide2():
 def slide3():
     rows = [('Squad referrals', 'Invites per registrant by day 7', '₹ per registration', '≤ ₹55', '> ₹90', 'Weekly'),
             ('College councils', 'Councils signed per week', 'Registrations vs plan', '≥ 110%', '< 80%', 'Weekly'),
-            ('Corridor ambassadors', 'Ambassadors past the 10-attendee slab', 'Registrations vs plan', '≥ 100%', '< 75%', 'Weekly'),
+            ('Campus ambassadors (rail corridors)', 'Ambassadors past the 10-attendee slab', 'Registrations vs plan', '≥ 100%', '< 75%', 'Weekly'),
             ('Show-up Engine', 'Share confirmed within 72 hours', 'Confirmation rate, 7 days', '≥ 95%', '< 85%', 'Twice weekly'),
             ('Short sign-up form', 'One-tap share; step-2 drop-off', 'Completion vs old form', '≥ +5 pts', '< 0 pts', 'Daily'),
             ('Paid retargeting', 'Confirmation rate of paid registrants', '₹ per projected attendee', '≤ ₹160', '> ₹220', 'Every 3 days')]

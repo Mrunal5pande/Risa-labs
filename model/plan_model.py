@@ -42,7 +42,7 @@ BETS=[
  dict(id='B1',name='College Partner Network',channel='College Partnerships',budget=80000,contrib=by['College Partnerships']['attendees'],confidence=0.8,weeks_to_signal=3,risk='Council sign-up pace; exam calendars',decision='Double down'),
  dict(id='B2',name='Sign-up & Show-up Engine',channel='(all registrants)',budget=35000,contrib=engine_contrib,confidence=0.7,weeks_to_signal=2,risk='Message fatigue; WhatsApp template approval; form change hurts trust',decision='Double down'),
  dict(id='B3',name='Squad Referrals (reward on attendance)',channel='Student Referrals',budget=45000,contrib=by['Student Referrals']['attendees'],confidence=0.65,weeks_to_signal=2,risk='Reward abuse; loop k-factor below 0.3',decision='Test first, then scale'),
- dict(id='B4',name='Corridor Ambassadors (slab pay per attendee)',channel='Campus Ambassadors',budget=50000,contrib=by['Campus Ambassadors']['attendees'],confidence=0.6,weeks_to_signal=3,risk='Ambassador churn; quality of leads',decision='Fund at limited level'),
+ dict(id='B4',name='Campus Ambassadors (rail corridors)',channel='Campus Ambassadors',budget=50000,contrib=by['Campus Ambassadors']['attendees'],confidence=0.6,weeks_to_signal=3,risk='Ambassador churn; quality of leads',decision='Fund at limited level'),
  dict(id='B5',name='Paid Social, retargeting only',channel='Paid Social',budget=40000,contrib=by['Paid Social']['attendees'],confidence=0.45,weeks_to_signal=1,risk='Show rate stays at 50%; audience too small',decision='Limited, CPA-gated'),
 ]
 for b in BETS:
