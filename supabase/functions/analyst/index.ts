@@ -248,7 +248,15 @@ KEY DEFINITIONS (metric engine)
 - Bets: B1 College Partner Network (M01), B2 Show-up Engine (M02, an enabler: its effect shows up as other campaigns' show/confirmation rates, it has no registrations of its own), B3 Squad Referrals (M03), B4 Corridor Ambassadors (M04), B5 Paid Social Retargeting (M05). M06 Organic and M07 Community are always-on. M00 walk-ins is a planning line, not a campaign.`
 }
 
-async function gemini(model: string, body: unknown, key: string) {
+async function gemini(model: string, base: any, key: string) {
+  // Keep reasoning short: tools do the computation, and the function has a wall-clock limit.
+  const thinking = model.startsWith('gemini-2') ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' }
+  const body = { ...base, generationConfig: { ...(base.generationConfig || {}), thinkingConfig: thinking } }
+  let res = await geminiRaw(model, body, key)
+  if (!res.ok && res.status === 400 && /thinking/i.test(JSON.stringify(res.body))) res = await geminiRaw(model, base, key)
+  return res
+}
+async function geminiRaw(model: string, body: unknown, key: string) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   const t = await r.json().catch(() => ({}))
   return { ok: r.ok, status: r.status, body: t }
@@ -266,8 +274,11 @@ async function chat(req: any) {
   const ctx = { w, editionId, asOf, proposals: [] as any[] }
   const trace: any[] = []
   let model = MODELS[0], lastErr = ''
-  for (let step = 0; step < 10; step++) {
-    const body = { systemInstruction: { parts: [{ text: systemPrompt(w, editionId, asOf) }] }, contents, tools: [{ functionDeclarations: TOOLS }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } }
+  const started = Date.now()
+  for (let step = 0; step < 8; step++) {
+    const late = Date.now() - started > 85000 || step === 7
+    const body: any = { systemInstruction: { parts: [{ text: systemPrompt(w, editionId, asOf) + (late ? '\n\nTIME LIMIT: answer now using only the tool results you already have; say what you could not check.' : '') }] }, contents, tools: [{ functionDeclarations: TOOLS }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } }
+    if (late) body.toolConfig = { functionCallingConfig: { mode: 'NONE' } }
     const t0 = Date.now()
     let res = await gemini(model, body, key)
     console.log(`step ${step} model ${model} status ${res.status} ${Date.now() - t0}ms`)
