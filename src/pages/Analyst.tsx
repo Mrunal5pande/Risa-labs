@@ -14,6 +14,8 @@ const SUGGESTED_LIVE = [
   'Which campaign has the worst acquisition economics? Should we stop it?',
   'How much additional budget would we need to reach the stretch target?',
   'Which experiments have hit a scale or stop threshold?',
+  'Is the short sign-up form working, and what is it worth if we roll it out?',
+  'How much would an ambassador with 30 verified attendees earn under the slabs?',
   'Which college sent the most registrations?',
 ]
 const SUGGESTED_HIST = [
@@ -21,6 +23,7 @@ const SUGGESTED_HIST = [
   'How many people attended both days, and why does that matter for counting?',
   'Did nurture emails improve attendance?',
   'Which channel had the best and worst cost per attendee?',
+  'How many people started the sign-up form but never finished?',
 ]
 
 async function call(body: any) {

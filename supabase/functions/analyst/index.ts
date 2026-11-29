@@ -3,7 +3,7 @@
 // (metrics.ts, copied verbatim from src/lib/metrics.ts) and a read-only SQL function for person-level questions.
 // Writes happen only through propose_action -> user confirms in the UI -> mode "execute" here -> re-read to verify.
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { snapshot, evaluateExperiment, series, budgetScenario, ASSUMPTIONS, type Edition, type Campaign, type Fact, type Target, type Task, type Experiment, type Snapshot } from './metrics.ts'
+import { snapshot, evaluateExperiment, series, budgetScenario, ambassadorPayout, ambassadorPlan, AMBASSADOR_SLABS, ASSUMPTIONS, type FormEvent, type Edition, type Campaign, type Fact, type Target, type Task, type Experiment, type Snapshot } from './metrics.ts'
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
@@ -11,7 +11,7 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const MODELS = [Deno.env.get('GEMINI_MODEL'), 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash'].filter(Boolean) as string[]
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
-type World = { editions: Edition[]; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; tasks: Task[]; experiments: Experiment[]; owners: { id: string; name: string; role: string }[] }
+type World = { editions: Edition[]; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; tasks: Task[]; experiments: Experiment[]; owners: { id: string; name: string; role: string }[]; formEvents: FormEvent[] }
 async function all<T>(table: string): Promise<T[]> {
   const out: T[] = []
   for (let from = 0; ; from += 1000) {
@@ -22,8 +22,8 @@ async function all<T>(table: string): Promise<T[]> {
   return out
 }
 async function loadWorld(): Promise<World> {
-  const [editions, campaigns, facts, targets, tasks, experiments, owners] = await Promise.all([all<Edition>('editions'), all<Campaign>('campaigns'), all<Fact>('funnel_daily'), all<Target>('targets'), all<Task>('tasks'), all<Experiment>('experiments'), all<any>('owners')])
-  return { editions, campaigns, facts: facts.map(f => ({ ...f, day: String(f.day).slice(0, 10) })), targets, tasks, experiments, owners }
+  const [editions, campaigns, facts, targets, tasks, experiments, owners, formEvents] = await Promise.all([all<Edition>('editions'), all<Campaign>('campaigns'), all<Fact>('funnel_daily'), all<Target>('targets'), all<Task>('tasks'), all<Experiment>('experiments'), all<any>('owners'), all<FormEvent>('form_events')])
+  return { editions, campaigns, facts: facts.map(f => ({ ...f, day: String(f.day).slice(0, 10) })), targets, tasks, experiments, owners, formEvents }
 }
 const r0 = (x: number | null | undefined) => x === null || x === undefined || !isFinite(x) ? null : Math.round(x)
 const r3 = (x: number | null | undefined) => x === null || x === undefined || !isFinite(x) ? null : Math.round(x * 1000) / 1000
@@ -37,7 +37,7 @@ function snapFor(w: World, editionId: string, asOf: string, campaignIds?: string
 }
 function snapRaw(w: World, editionId: string, asOf: string, campaignIds?: string[]) {
   const ed = w.editions.find(e => e.id === editionId); if (!ed) throw new Error(`Unknown edition ${editionId}. Valid: ${w.editions.map(e => e.id).join(', ')}`)
-  return snapshot({ edition: ed, campaigns: w.campaigns, facts: w.facts, targets: w.targets, asOf, filters: { campaignIds } })
+  return snapshot({ edition: ed, campaigns: w.campaigns, facts: w.facts, targets: w.targets, asOf, filters: { campaignIds }, formEvents: w.formEvents })
 }
 function campaignRow(m: Snapshot['campaigns'][number]) {
   return {
@@ -50,6 +50,7 @@ function campaignRow(m: Snapshot['campaigns'][number]) {
     actual_attendees: m.totals.attendees, show_rate_actual: r3(m.showRate), cost_per_person: r0(m.costPerPerson), cost_per_registration: r0(m.costPerReg),
     cost_per_projected_attendee: r0(m.costPerProjectedAttendee), cost_per_actual_attendee: r0(m.costPerAttendee), opt_out_rate: r3(m.optOutRate), intent_signals_per_person: r3(m.intentRate),
     health: m.health, health_reason: m.healthReason, is_system: m.campaign.is_system,
+    landing_sessions: m.totals.sessions, registration_starts: m.totals.reg_starts, start_rate: r3(m.startRate), form_completion_rate: r3(m.formCompletion),
   }
 }
 
@@ -63,6 +64,8 @@ const TOOLS = [
   { name: 'evaluate_experiments', description: 'Each experiment with its primary metric value now, sample size, scale/stop thresholds and the rule-based verdict (scale / hold / stop / insufficient data).', parameters: { type: 'object', properties: { edition_id: { type: 'string' }, as_of: { type: 'string' } } } },
   { name: 'run_scenario', description: 'What-if model. Estimates incremental attendees from extra budget on campaigns (unit cost rises with spend, elasticity 0.25; uses the campaign\'s observed cost per person, registration rate, recent confirmation quality and planned show rate) and/or from restoring the confirmation rate to the 2025 baseline. Negative extra_budget models a cut. Returns per-change estimates and the new projected total.', parameters: { type: 'object', properties: { edition_id: { type: 'string' }, as_of: { type: 'string' }, budget_changes: { type: 'array', items: { type: 'object', properties: { campaign_id: { type: 'string' }, extra_budget_inr: { type: 'number' } }, required: ['campaign_id', 'extra_budget_inr'] } }, restore_confirmation: { type: 'boolean' } } } },
   { name: 'solve_budget_for_target', description: 'Deterministic solver for "how much budget to reach N attendees". Starting from the current projection (optionally after restoring confirmation), it adds budget in ₹5,000 steps to whichever campaign has the lowest marginal cost per incremental attendee (unit cost rises with spend, elasticity 0.25), capping each campaign at 3× its current budget. Returns the required extra budget, the allocation, or that the target is infeasible within the caps.', parameters: { type: 'object', properties: { target_attendees: { type: 'number' }, restore_confirmation_first: { type: 'boolean' }, exclude_campaign_ids: { type: 'array', items: { type: 'string' } } }, required: ['target_attendees'] } },
+  { name: 'get_form_funnel', description: 'Sign-up form performance: landing sessions -> registration starts -> completed registrations (start rate, completion rate, abandoned starts, last-7-day completion) for an edition, and the live A/B test of the old 9-field form (A) vs the short two-step form with one-tap Google/WhatsApp sign-in (B): per-arm views, starts, completions, completion rate, one-tap share, prototype vs simulated sessions, lift in points, and the projected extra registrations/attendees if B is rolled out to all remaining sign-ups (assumes half of extra completions are incremental).', parameters: { type: 'object', properties: { edition_id: { type: 'string' }, as_of: { type: 'string' } } } },
+  { name: 'ambassador_payout', description: 'B4 Corridor Ambassadors pay calculator. Pay is per VERIFIED attendee on marginal slabs: Rs 30 each for attendees 1-10, Rs 40 for 11-25, Rs 55 from 26, capped at Rs 2,500 per ambassador (slab rate applies only inside its slab, like tax slabs). Give attendees_per_ambassador for individual payouts (with breakdown, effective rate, distance to next slab, and the flat Rs 40 comparison), and/or campaign_total_attendees to estimate total campaign pay across 40 ambassadors using the assumed spread of output.', parameters: { type: 'object', properties: { attendees_per_ambassador: { type: 'array', items: { type: 'number' } }, campaign_total_attendees: { type: 'number' } } } },
   { name: 'compare_to_2025', description: 'Channel-by-channel comparison of the live edition with CampusFest 2025 final results (cost per attendee, show rate, registration rate, opt-out rate).', parameters: { type: 'object', properties: { as_of: { type: 'string' } } } },
   { name: 'query_data', description: 'Read-only SQL (one SELECT/WITH, max 200 rows) for person-level 2025 questions or custom aggregations. Tables: h_people(person_id, person_name, person_type[external|internal|staff|test], first_seen_at, first_touch_source, first_campaign_id), h_registrations(registration_id, person_id, campaign_id, registered_at), h_registration_history(history_id, registration_id, effective_at, status[interested|confirmed|cancelled|waitlisted]), h_checkins(event_id, person_id, registration_id, campaign_id, occurred_at, result[admitted|denied|pending], verification[verified|unverified], source[scanner|manual]), h_interactions(interaction_id, person_id, campaign_id, occurred_at, event_type[page_visit|brochure_download|registration_start|event_question_submitted|nurture_email_sent|nurture_email_opened|nurture_email_clicked|opted_out]), h_daily_marketing, h_sponsor_activations, funnel_daily, campaigns, tasks, experiments, targets. 2025 campaign ids C01..C07, walk-ins have null campaign. Timestamps are timestamptz; use (ts at time zone \'Asia/Kolkata\')::date for IST days. Always restrict attendance to person_type=\'external\' and result=\'admitted\' and verification=\'verified\', counting distinct person_id.', parameters: { type: 'object', properties: { sql: { type: 'string' } }, required: ['sql'] } },
   { name: 'propose_action', description: 'Propose a change for the user to confirm. Nothing changes until the user clicks Confirm. kinds: create_task {title, description, owner_id, priority[urgent|high|medium|low], due_date YYYY-MM-DD, campaign_id}; update_campaign {campaign_id, changes:{status?, budget_inr?, target_regs?, target_attendees?, notes_append?}}; update_experiment {experiment_id, status[running|scaled|changed|stopped], decision_note}. Only for the live edition MUM27. Owners: T00 Mrunal Pachpande (Growth PM), T03 Meera Iyer (partnerships), T04 Arjun Verma (performance marketing), T05 Nisha Rao (community & ambassadors), T06 Dev Malhotra (referrals & lifecycle).', parameters: { type: 'object', properties: { kind: { type: 'string', enum: ['create_task', 'update_campaign', 'update_experiment'] }, title: { type: 'string', description: 'One-line summary shown on the confirm card' }, rationale: { type: 'string', description: 'Why, with the numbers' }, expected_impact: { type: 'string' }, payload: { type: 'object', properties: {
@@ -152,6 +155,17 @@ async function runTool(name: string, a: any, ctx: { w: World; editionId: string;
       const allocation = pool.filter(m => extra[m.campaign.id] > 0).map(m => ({ campaign_id: m.campaign.id, campaign: m.campaign.name, extra_budget_inr: extra[m.campaign.id], incremental_attendees: r0(att[m.campaign.id]), cost_per_incremental_attendee: r0(extra[m.campaign.id] / Math.max(1, att[m.campaign.id])) }))
       return { as_of: asOf, target, projected_now: s.projectedAttendees, gain_from_restoring_confirmation: r0(conf), feasible: projected >= target, extra_budget_needed_inr: projected >= target ? total : null, budget_added_before_caps_hit: total, projected_after: r0(projected), allocation,
         plan_reference: 'The stretch plan (₹4.1L) assumed the base case was on track; it is a plan, not an observation.', assumptions: ['Elasticity 0.25 (A3)', 'Each campaign capped at 3x its current budget', 'Observed registration rate, last-7-day confirmation quality and planned show rate persist', 'Estimates only'] }
+    }
+    case 'get_form_funnel': {
+      const s = snapFor(w, ed, asOf); const f = s.formTest
+      const arm = (x: any) => x && ({ views: x.views, starts: x.starts, reached_step2: x.step2, completions: x.completes, start_rate: r3(x.startRate), completion_rate: r3(x.completion), one_tap_completions: x.oneTap, live_prototype_sessions: x.prototype })
+      return { as_of: asOf, edition: ed, funnel: { landing_sessions: s.form.sessions, registration_starts: s.form.starts, registrations: s.form.regs, start_rate: r3(s.form.startRate), completion_rate: r3(s.form.completion), completion_rate_7d: r3(s.form.completion7d), abandoned_starts: s.form.abandoned },
+        ab_test: f ? { period: [f.from, f.to], A_old_9_field_form: arm(f.arms.A), B_short_form_one_tap: arm(f.arms.B), lift_points: f.lift === null ? null : Math.round(f.lift * 1000) / 10, sample_per_arm: f.sample, rollout_if_B_to_all: f.rollout, incrementality_assumption: ASSUMPTIONS.FORM_INCREMENTALITY, data_label: 'Pilot sessions 18-24 Jan 2027 are simulated; sessions from the live prototype page are labelled prototype' } : 'No form A/B test data for this edition (2025 has only aggregate starts and registrations).' }
+    }
+    case 'ambassador_payout': {
+      const ind = (a.attendees_per_ambassador || []).slice(0, 50).map((n: number) => { const p = ambassadorPayout(n); return { attendees: p.attendees, payout_inr: p.payout, breakdown: p.lines.filter(l => l.count).map(l => `${l.count} x Rs ${l.rate}`), effective_rate: r0(p.effectiveRate), capped: p.capped, to_next_slab: p.toNextSlab, next_rate: p.nextRate, flat_rs40_would_pay: p.flat } })
+      const plan = a.campaign_total_attendees ? ambassadorPlan(a.campaign_total_attendees) : null
+      return { slabs: AMBASSADOR_SLABS, individual: ind, campaign: plan && { ambassadors: plan.ambassadors, attendees: plan.attendees, slab_total_inr: plan.slabTotal, flat_total_inr: plan.flatTotal, past_slab_1: plan.pastSlab1, past_slab_2: plan.pastSlab2, assumption: 'Output spread across 40 ambassadors is an assumption (lognormal, top 20% bring ~47%); 2025 data has no per-ambassador results.' } }
     }
     case 'compare_to_2025': {
       const live = snapFor(w, 'MUM27', a.as_of || (ctx.editionId === 'MUM27' ? ctx.asOf : '2027-01-24')); const h = snapFor(w, 'CF25', '2025-04-20')
@@ -268,6 +282,7 @@ RULES
 9. Diagnose to a cause, not just a symptom. After finding a bottleneck: (a) use get_trend with grain "day" to find when it started; (b) open the owning campaign record with get_campaign_record and read its notes and recent changes. Confirmation, reminder or no-show problems belong to the Show-up Engine (M02); channel problems belong to that channel's campaign. State the likely cause and how confident you are, and what would confirm it.
 10. Budget-to-target questions: always call solve_budget_for_target (once with restore_confirmation_first=false and once with true) and answer from its outputs; mention the plan's stretch budget only as a plan reference, labelled [Assumption], never as the answer. If infeasible, say so and say which constraint binds.
 11. When the user asks what to do (or "what first"), end by calling propose_action for the single highest-value action: usually a create_task with a named owner, priority and a due date within 1-3 days of the as-of date, linked to the right campaign. Quantify its expected impact using tool outputs (e.g. projected_if_confirmation_restored minus projected attendees). Then tell the user it is waiting for their confirmation.
+13. Root-cause questions (e.g. why 2025 missed its goal): decompose the gap into causes and quantify each as attendees lost, then rank them. Use get_campaigns on CF25 for show rate by channel, get_form_funnel for abandoned sign-up starts, and query_data for (a) attendance rate by week of registration (early registrants fade without re-confirmation) and (b) registered external people who reached the gate but were never admitted+verified. Say which causes alone would have closed the gap, and which bet addresses each.
 12. Be concise: lead with the answer in 1-2 sentences, then evidence (a small markdown table is fine), then the recommendation. Use ₹ and Indian digit grouping. No filler.
 
 KEY DEFINITIONS (metric engine)
@@ -277,7 +292,9 @@ KEY DEFINITIONS (metric engine)
 - Cost per projected attendee = spend to date ÷ (regs to date × confirmation quality to date × planned show rate).
 - Confirmation rate 7d = (confirmed + later-cancelled transitions in last 7 days) ÷ registrations in last 7 days.
 - Base goal Mumbai: 2,650 attendees on ₹3.0L; stretch 3,600 on ₹4.1L (extra ₹1.1L released only if week-6 thresholds are met). 2025: goal 2,200 (revised 15 Mar; launch goal 1,800), budget ₹3.0L, actual 2,050 on ₹2,74,000.
-- Bets: B1 College Partner Network (M01), B2 Show-up Engine (M02, an enabler: its effect shows up as other campaigns' show/confirmation rates, it has no registrations of its own), B3 Squad Referrals (M03), B4 Corridor Ambassadors (M04), B5 Paid Social Retargeting (M05). M06 Organic and M07 Community are always-on. M00 walk-ins is a planning line, not a campaign.`
+- Form completion = registrations ÷ registration starts (2025: 2,800 ÷ 5,548 = 50.5%, so about half of people who start the form abandon it). Start rate = starts ÷ landing sessions. For sign-up form questions call get_form_funnel.
+- Ambassador pay (B4) = marginal slabs per verified attendee: Rs 30 (1-10), Rs 40 (11-25), Rs 55 (26+), cap Rs 2,500. For any payout question call ambassador_payout; never compute slabs yourself.
+- Bets: B1 College Partner Network (M01), B2 Sign-up & Show-up Engine (M02, an enabler: owns the short sign-up form test X6 and the confirmation/reminder flow; its effect shows up as other campaigns' completion, confirmation and show rates, it has no registrations of its own), B3 Squad Referrals (M03), B4 Corridor Ambassadors (M04), B5 Paid Social Retargeting (M05). M06 Organic and M07 Community are always-on. M00 walk-ins is a planning line, not a campaign.`
 }
 
 async function gemini(model: string, base: any, key: string) {

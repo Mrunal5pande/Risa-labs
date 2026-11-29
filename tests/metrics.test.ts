@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { snapshot, evaluateExperiment, planShare } from '../src/lib/metrics.ts'
+import { snapshot, evaluateExperiment, planShare, ambassadorPayout, ambassadorPlan, formTest, type FormEvent } from '../src/lib/metrics.ts'
 const meta = JSON.parse(readFileSync('tests/fixtures/meta.json', 'utf8'))
 const facts = [...JSON.parse(readFileSync('tests/fixtures/facts_cf25.json', 'utf8')), ...JSON.parse(readFileSync('tests/fixtures/facts_mum27.json', 'utf8'))]
 const ed = (id: string) => meta.editions.find((e: any) => e.id === id)
@@ -59,4 +59,31 @@ test('confirmation rates never exceed 100% and are not reported for windows with
   const s = snap('CF25', '2025-04-20')
   assert.equal(s.confirmation7d, null)
   assert.ok(s.confirmationPrev7d === null || s.confirmationPrev7d <= 1)
+})
+
+test('ambassador slabs are marginal, capped and cheaper than flat Rs 40 at plan volume', () => {
+  assert.equal(ambassadorPayout(10).payout, 300)
+  assert.equal(ambassadorPayout(11).payout, 340)            // only the 11th attendee earns Rs 40: no cliff
+  assert.equal(ambassadorPayout(25).payout, 900)
+  assert.equal(ambassadorPayout(30).payout, 1175)
+  assert.equal(ambassadorPayout(60).payout, 2500)           // cap
+  assert.equal(ambassadorPayout(7).toNextSlab, 4)
+  const p = ambassadorPlan(480)
+  assert.equal(p.attendees, 480); assert.equal(p.slabTotal, 16870); assert.equal(p.flatTotal, 19200)
+})
+test('sign-up form funnel reconciles with 2025 source counts', () => {
+  const f = snap('CF25', '2025-04-20').form
+  assert.equal(f.sessions, 24645); assert.equal(f.starts, 5548); assert.equal(f.regs, 2800); assert.equal(f.abandoned, 2748)
+  assert.ok(Math.abs(f.completion! - 0.5047) < 0.001)
+})
+test('form A/B test counts sessions once, respects the as-of date and projects rollout', () => {
+  const ev: FormEvent[] = []
+  const add = (v: 'A' | 'B', n: number, starts: number, done: number, day: string) => { for (let i = 0; i < n; i++) { const id = v + day + i; ev.push({ session_id: id, variant: v, step: 'view', method: null, at: day + 'T05:00:00Z', origin: 'simulated', edition_id: 'MUM27' }); if (i < starts) ev.push({ session_id: id, variant: v, step: 'start', method: 'manual', at: day + 'T05:00:10Z', origin: 'simulated', edition_id: 'MUM27' }); if (i < done) { ev.push({ session_id: id, variant: v, step: 'complete', method: 'google', at: day + 'T05:01:00Z', origin: 'simulated', edition_id: 'MUM27' }); ev.push({ session_id: id, variant: v, step: 'complete', method: 'google', at: day + 'T05:02:00Z', origin: 'simulated', edition_id: 'MUM27' }) } } }
+  add('A', 100, 40, 20, '2027-01-20'); add('B', 100, 40, 28, '2027-01-20'); add('B', 50, 10, 10, '2027-01-26')
+  const t = formTest(ev, 'MUM27', '2027-01-24')!
+  assert.equal(t.arms.A.completes, 20); assert.equal(t.arms.B.completes, 28); assert.equal(t.sample, 40)
+  assert.ok(Math.abs(t.lift! - 0.2) < 1e-9)
+  const s = snapshot({ edition: ed('MUM27'), campaigns: meta.campaigns, facts, targets: meta.targets, asOf: '2027-01-24', formEvents: ev })
+  assert.ok(s.formTest!.rollout!.extraAttendees > 0)
+  assert.equal(s.projectedAttendees, 2189)                   // the form test never changes the projection itself
 })

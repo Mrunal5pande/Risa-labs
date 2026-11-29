@@ -330,5 +330,111 @@
    "name": "Open, unregistered entry",
    "why": "Removes the measurable funnel and creates crowd-safety risk (Mood Indigo 2025 cancelled pre-registrations after gate overcrowding)"
   }
- ]
+ ],
+ "slabs": {
+  "slabs": [
+   {
+    "from_": 1,
+    "to": 10,
+    "rate": 30
+   },
+   {
+    "from_": 11,
+    "to": 25,
+    "rate": 40
+   },
+   {
+    "from_": 26,
+    "to": null,
+    "rate": 55
+   }
+  ],
+  "cap": 2500,
+  "flat_rate": 40,
+  "ambassadors": 40,
+  "distribution": [
+   53,
+   37,
+   30,
+   26,
+   23,
+   21,
+   19,
+   18,
+   17,
+   16,
+   15,
+   14,
+   13,
+   12,
+   12,
+   11,
+   11,
+   10,
+   10,
+   9,
+   9,
+   8,
+   8,
+   7,
+   7,
+   7,
+   6,
+   6,
+   6,
+   5,
+   5,
+   5,
+   4,
+   4,
+   4,
+   3,
+   3,
+   3,
+   2,
+   1
+  ],
+  "top20_share": 0.473,
+  "slab_total": 16870,
+  "flat_total": 19200,
+  "examples": {
+   "5": 150,
+   "10": 300,
+   "15": 500,
+   "25": 900,
+   "30": 1175,
+   "50": 2275
+  },
+  "upside_attendees": 27,
+  "upside_cost": 1005,
+  "fixed_costs": 33130
+ },
+ "form": {
+  "hist": {
+   "sessions": 24645,
+   "starts": 5548,
+   "regs": 2800
+  },
+  "completion_2025": 0.505,
+  "start_rate_2025": 0.225,
+  "abandoned_2025": 2748,
+  "incrementality": 0.5,
+  "scenarios": [
+   {
+    "completion": 0.55,
+    "extra_regs": 134,
+    "extra_att": 112
+   },
+   {
+    "completion": 0.6,
+    "extra_regs": 283,
+    "extra_att": 236
+   },
+   {
+    "completion": 0.65,
+    "extra_regs": 433,
+    "extra_att": 361
+   }
+  ]
+ }
 }

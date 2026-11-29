@@ -7,12 +7,13 @@ import { inr, num, pct, date, channelLabel, cls } from '../lib/format'
 import { Card, PageHeader, Tip, Segmented, Select, Button, Th, Td, Empty } from '../components/ui'
 import { FunnelBars, HealthBadge, SERIES_COLORS } from '../components/charts'
 import { ChartTip } from './Overview'
+import { SignupFormCard } from '../components/GrowthLevers'
 
 type MetricOpt = 'new_regs' | 'spend_inr' | 'new_people' | 'confirmed' | 'cost_per_reg'
 const METRICS: { value: MetricOpt; label: string }[] = [
   { value: 'new_regs', label: 'Registrations' }, { value: 'new_people', label: 'Identified people' }, { value: 'confirmed', label: 'Confirmations' },
   { value: 'spend_inr', label: 'Spend' }, { value: 'cost_per_reg', label: 'Cost per registration' }]
-type SortKey = 'name' | 'spend' | 'regs' | 'regRate' | 'conf' | 'pace' | 'proj' | 'cpr' | 'cpa' | 'optout'
+type SortKey = 'name' | 'spend' | 'regs' | 'regRate' | 'form' | 'conf' | 'pace' | 'proj' | 'cpr' | 'cpa' | 'optout'
 
 export default function Analytics() {
   const s = useStore()
@@ -34,7 +35,7 @@ export default function Analytics() {
     const e25 = s.editions.find(e => e.id === 'CF25'); if (!e25) return undefined
     const b = snapshot({ edition: e25, campaigns: s.campaigns, facts: s.facts, targets: s.targets, asOf: '2025-04-11' })
     const ch = snapshot({ edition: e25, campaigns: s.campaigns, facts: s.facts, targets: s.targets, asOf: '2025-04-20' })
-    return { funnel: Object.fromEntries(b.funnel.map(f => [f.key, f.rate])), byChannel: Object.fromEntries(ch.campaigns.map(m => [m.campaign.channel, m])) as Record<string, CampaignMetrics> }
+    return { form: { completion: ch.form.completion, startRate: ch.form.startRate }, funnel: Object.fromEntries(b.funnel.map(f => [f.key, f.rate])), byChannel: Object.fromEntries(ch.campaigns.map(m => [m.campaign.channel, m])) as Record<string, CampaignMetrics> }
   }, [s.editions, s.campaigns, s.facts, s.targets])
 
   const camps = snap?.campaigns.filter(m => !m.campaign.is_system) || []
@@ -57,7 +58,7 @@ export default function Analytics() {
   }, [snap, s.facts, s.asOf, grain, metric, from])
 
   const sorted = useMemo(() => {
-    const val = (m: CampaignMetrics): number | string => ({ name: m.campaign.name, spend: m.totals.spend_inr, regs: m.totals.new_regs, regRate: m.regRate ?? -1, conf: m.confirmation7d ?? -1, pace: m.paceVsPlan ?? -1, proj: m.projectedAttendees, cpr: m.costPerReg ?? 1e9, cpa: m.costPerProjectedAttendee ?? 1e9, optout: m.optOutRate ?? -1 })[sort.k]
+    const val = (m: CampaignMetrics): number | string => ({ name: m.campaign.name, spend: m.totals.spend_inr, regs: m.totals.new_regs, regRate: m.regRate ?? -1, form: m.formCompletion ?? -1, conf: m.confirmation7d ?? -1, pace: m.paceVsPlan ?? -1, proj: m.projectedAttendees, cpr: m.costPerReg ?? 1e9, cpa: m.costPerProjectedAttendee ?? 1e9, optout: m.optOutRate ?? -1 })[sort.k]
     return [...camps].sort((a, b) => { const x = val(a), y = val(b); const c = typeof x === 'string' ? x.localeCompare(y as string) : (x as number) - (y as number); return sort.dir === 'asc' ? c : -c })
   }, [camps, sort])
   const th = (k: SortKey, label: string, tip?: string) => <Th className={k === 'name' ? '' : 'text-right'} onClick={() => setSort(p => ({ k, dir: p.k === k && p.dir === 'asc' ? 'desc' : 'asc' }))} sorted={sort.k === k ? sort.dir : null}>{label}{tip && <span className="ml-1 inline-block align-middle" onClick={e => e.stopPropagation()}><Tip text={tip} /></span>}</Th>
@@ -116,13 +117,13 @@ export default function Analytics() {
         <Card className="mt-4" pad={false} title="Campaign comparison" subtitle="Click a column to sort. Health compares each campaign with the edition median cost per projected attendee and its own plan.">
           <div className="overflow-x-auto scrollbar-thin">
             <table className="w-full"><thead><tr>
-              {th('name', 'Campaign')}{th('spend', 'Spend')}{th('regs', 'Registrations')}{th('regRate', 'Reg. rate', DEF.regRate)}{th('conf', 'Confirm 7d', DEF.confirmation7d)}
+              {th('name', 'Campaign')}{th('spend', 'Spend')}{th('regs', 'Registrations')}{th('regRate', 'Reg. rate', DEF.regRate)}{th('form', 'Form done', DEF.formCompletion)}{th('conf', 'Confirm 7d', DEF.confirmation7d)}
               {live && th('pace', 'Pace', DEF.pace)}{th('proj', snap.phase === 'post-event' ? 'Attended' : 'Projected', DEF.projected)}{th('cpr', 'Cost / reg', DEF.cpr)}{th('cpa', 'Cost / attendee', DEF.cpa)}{th('optout', 'Opt-out', DEF.optOut)}<Th>Health</Th>
             </tr></thead>
               <tbody>{sorted.map(m => { const b = bench?.byChannel[m.campaign.channel]; return <tr key={m.campaign.id} className="hover:bg-ink-50/60">
                 <Td><a href={`#/campaigns/${m.campaign.id}`} className="font-medium hover:text-brand-700">{m.campaign.name}</a><div className="text-[11px] text-ink-500">{channelLabel(m.campaign.channel)}</div></Td>
                 <Td className="text-right tnum">{inr(m.totals.spend_inr)}{m.campaign.budget_inr ? <div className="text-[11px] text-ink-500">{pct(m.budgetUsed)} of {inr(m.campaign.budget_inr, { compact: true })}</div> : null}</Td>
-                <Td className="text-right tnum">{num(m.totals.new_regs)}</Td><Td className="text-right tnum">{pct(m.regRate)}</Td>
+                <Td className="text-right tnum">{num(m.totals.new_regs)}</Td><Td className="text-right tnum">{pct(m.regRate)}</Td><Td className={cls('text-right tnum', (m.formCompletion ?? 1) < 0.5 && 'text-bad-700 font-medium')}>{pct(m.formCompletion)}{live && b?.formCompletion ? <div className="text-[11px] text-ink-500">2025: {pct(b.formCompletion)}</div> : null}</Td>
                 <Td className={cls('text-right tnum', (m.confirmation7d ?? 1) < 0.85 && 'text-bad-700 font-medium')}>{pct(m.confirmation7d)}</Td>
                 {live && <Td className={cls('text-right tnum', (m.paceVsPlan ?? 1) < 0.8 && 'text-bad-700 font-medium')}>{pct(m.paceVsPlan)}</Td>}
                 <Td className="text-right tnum">{num(m.projectedAttendees)}</Td><Td className="text-right tnum">{inr(m.costPerReg)}</Td>
@@ -131,6 +132,8 @@ export default function Analytics() {
             </table>
           </div>
         </Card>
+
+        <div className="mt-4"><SignupFormCard snap={snap} bench={live ? bench?.form : undefined} /></div>
 
         <div className="grid gap-4 mt-4 grid-cols-1 xl:grid-cols-2">
           <Card title="Budget versus outcome" subtitle="Share of spend against share of projected attendees. Bars far apart signal misallocation.">
@@ -144,14 +147,14 @@ export default function Analytics() {
           <Card title="Forecast" subtitle={snap.phase === 'post-event' ? 'Final outcome' : 'Projected final verified attendees, with the main what-if'}>
             {snap.phase === 'post-event' ? <p className="text-[13px] text-ink-700">The event has happened: {num(snap.actualAttendees)} verified unique attendees{goal ? ` against a goal of ${num(goal.attendee_goal)} (${pct(snap.actualAttendees / goal.attendee_goal)})` : ''}.</p> : <>
               <div className="h-44"><ResponsiveContainer>
-                <BarChart data={[{ n: 'Projected now', v: totalProj }, { n: 'If confirmations recover', v: Math.round(restored) }]} margin={{ top: 16, right: 16, left: -4 }}>
+                <BarChart data={[{ n: 'Projected now', v: totalProj }, { n: 'If confirmations recover', v: Math.round(restored) }, ...(snap.formTest?.rollout ? [{ n: '+ short form for all', v: Math.round(restored) + snap.formTest.rollout.extraAttendees }] : [])]} margin={{ top: 16, right: 16, left: -4 }}>
                   <CartesianGrid stroke="#efeff1" vertical={false} /><XAxis dataKey="n" tickLine={false} /><YAxis tickLine={false} axisLine={false} width={48} />
                   <Tooltip content={<ChartTip />} cursor={{ fill: '#f7f7f8' }} />
                   {goal && <ReferenceLine ifOverflow="extendDomain" y={goal.attendee_goal} stroke="#079455" strokeDasharray="4 3" label={{ value: `Base ${num(goal.attendee_goal)}`, position: 'insideTopLeft', fontSize: 10, fill: '#067647' }} />}
                   {stretch && <ReferenceLine ifOverflow="extendDomain" y={stretch.attendee_goal} stroke="#9b9ba6" strokeDasharray="4 3" label={{ value: `Stretch ${num(stretch.attendee_goal)}`, position: 'insideTopLeft', fontSize: 10, fill: '#6e6e7a' }} />}
                   <Bar dataKey="v" name="Attendees" fill="#3a37b5" barSize={56} radius={[3, 3, 0, 0]} />
                 </BarChart></ResponsiveContainer></div>
-              <p className="text-xs text-ink-600 mt-2 leading-relaxed">Restoring the 7-day confirmation rate to the 2025 baseline for the registrations still to come is worth about <strong className="tnum">{num(restored - totalProj)}</strong> attendees. Past registrations keep their observed confirmation quality. <Tip text={DEF.projected} /></p>
+              <p className="text-xs text-ink-600 mt-2 leading-relaxed">Restoring the 7-day confirmation rate to the 2025 baseline for the registrations still to come is worth about <strong className="tnum">{num(restored - totalProj)}</strong> attendees. Past registrations keep their observed confirmation quality.{snap.formTest?.rollout ? <> Rolling out the short sign-up form adds about <strong className="tnum">{num(snap.formTest.rollout.extraAttendees)}</strong> more.</> : null} <Tip text={DEF.projected} /></p>
             </>}
           </Card>
         </div>

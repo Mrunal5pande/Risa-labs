@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { LayoutDashboard, LineChart, Megaphone, ListChecks, FlaskConical, Sparkles, Database, Menu, X, CalendarDays } from 'lucide-react'
+import { LayoutDashboard, LineChart, Megaphone, ListChecks, FlaskConical, Sparkles, Database, Menu, X, CalendarDays, ClipboardCheck } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { cls, dateLong } from '../lib/format'
 import { Segmented, Tip, Toasts } from './ui'
@@ -12,6 +12,7 @@ export const NAV = [
   { id: 'experiments', label: 'Experiments', icon: FlaskConical },
   { id: 'analyst', label: 'AI Growth Analyst', icon: Sparkles },
   { id: 'data', label: 'Data & settings', icon: Database },
+  { id: 'register', label: 'Sign-up form (prototype)', icon: ClipboardCheck },
 ] as const
 
 export function useRoute() {

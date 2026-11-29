@@ -1,3 +1,4 @@
+import { AmbassadorPayoutCard } from '../components/GrowthLevers'
 import { useMemo, useState } from 'react'
 import { Plus, Search, Pencil, Trash2, ArrowLeft, Lock, ClipboardPlus } from 'lucide-react'
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts'
@@ -192,6 +193,7 @@ function CampaignDetail({ id }: { id: string }) {
         </Card>
       </div>
       <div className="grid gap-4 mt-4 grid-cols-1 xl:grid-cols-3">
+        {c.channel === 'ambassadors' && m && <div className="xl:col-span-3"><AmbassadorPayoutCard projectedAttendees={m.projectedAttendees} /></div>}
         <Card title={`Tasks (${tasks.length})`} action={!ro && <Button size="sm" onClick={() => setNewTask(true)}><Plus className="size-3" />Task</Button>}>
           {tasks.length === 0 ? <p className="text-[13px] text-ink-500">No linked tasks.</p> : <ul className="divide-y divide-line/70">{tasks.map(t => <li key={t.id} className="py-1.5 flex items-center gap-2 text-[13px]">
             <span className={cls('size-1.5 rounded-full', t.status === 'done' ? 'bg-good-600' : t.status === 'blocked' ? 'bg-bad-600' : 'bg-ink-300')} />

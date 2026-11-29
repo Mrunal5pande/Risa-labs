@@ -7,6 +7,7 @@ import Tasks from './pages/Tasks'
 import Experiments from './pages/Experiments'
 import Analyst from './pages/Analyst'
 import DataPage from './pages/DataPage'
+import Register from './pages/Register'
 
 function Router() {
   const [page, sub] = useRoute()
@@ -22,4 +23,9 @@ function Router() {
     default: return <Overview />
   }
 }
-export default function App() { return <StoreProvider><Shell><Router /></Shell></StoreProvider> }
+function Root() {
+  const [page] = useRoute()
+  // The sign-up form prototype is a public-facing page, so it renders without the dashboard shell.
+  return page.split('?')[0] === 'register' ? <Register key={page} /> : <Shell><Router /></Shell>
+}
+export default function App() { return <StoreProvider><Root /></StoreProvider> }

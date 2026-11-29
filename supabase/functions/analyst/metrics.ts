@@ -31,7 +31,7 @@ export type Target = {
 export type Experiment = {
   id: string; edition_id: string; campaign_id: string | null; bet_id: string | null; name: string; hypothesis: string;
   metric: MetricKey; metric_label: string; direction: 'higher' | 'lower'; baseline: number | null;
-  scale_threshold: number; stop_threshold: number; min_sample: number; sample_metric: 'new_regs' | 'spend_inr';
+  scale_threshold: number; stop_threshold: number; min_sample: number; sample_metric: 'new_regs' | 'spend_inr' | 'reg_starts';
   leading_indicator: string | null; review_cadence: string | null; if_better: string | null; if_worse: string | null;
   status: string; start_date: string | null; review_date: string | null; decision_note: string | null; origin: string;
 }
@@ -40,7 +40,9 @@ export type Task = {
   priority: 'urgent' | 'high' | 'medium' | 'low'; status: 'todo' | 'in_progress' | 'blocked' | 'done'; due_date: string | null;
   depends_on: string | null; notes: string | null; origin: string; ai_action_id: string | null; created_at: string; updated_at: string; completed_at: string | null;
 }
-export type MetricKey = 'pace_vs_plan' | 'confirmation_rate_7d' | 'cost_per_reg' | 'cost_per_projected_attendee'
+export type MetricKey = 'pace_vs_plan' | 'confirmation_rate_7d' | 'cost_per_reg' | 'cost_per_projected_attendee' | 'form_completion_lift'
+/** One anonymous step on the registration form (no personal data). A = old 9-field form, B = short form with one-tap sign-in. */
+export type FormEvent = { session_id: string; variant: 'A' | 'B'; step: 'view' | 'start' | 'step2' | 'complete'; method: string | null; at: string; origin: string; edition_id: string }
 
 /** Assumptions, all labelled in the UI and README. */
 export const ASSUMPTIONS = {
@@ -53,6 +55,35 @@ export const ASSUMPTIONS = {
   DEFAULT_SHOW_RATE: 0.70,
   /** Unit-cost elasticity: doubling spend on a channel raises cost per identified person by 2^0.25 - 1 = 19%. */
   SPEND_ELASTICITY: 0.25,
+  /** Share of extra form completions that are genuinely new registrations (others would have finished in a later session). */
+  FORM_INCREMENTALITY: 0.5,
+  /** Spread of output across 40 ambassadors (verified attendees each, plan total 480): lognormal, top 20% bring ~47%. */
+  AMBASSADOR_DISTRIBUTION: [53, 37, 30, 26, 23, 21, 19, 18, 17, 16, 15, 14, 13, 12, 12, 11, 11, 10, 10, 9, 9, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 1],
+}
+
+/** B4 ambassador pay: marginal slabs on verified attendees (like tax slabs, no cliff at a threshold), capped per ambassador. */
+export const AMBASSADOR_SLABS = { slabs: [{ from: 1, to: 10, rate: 30 }, { from: 11, to: 25, rate: 40 }, { from: 26, to: null as number | null, rate: 55 }], cap: 2500, flatRate: 40 }
+export function ambassadorPayout(attendees: number) {
+  const n = Math.max(0, Math.floor(attendees))
+  const lines = AMBASSADOR_SLABS.slabs.map(sl => {
+    const top = sl.to === null ? n : Math.min(n, sl.to)
+    const count = Math.max(0, top - sl.from + 1)
+    return { ...sl, count, amount: count * sl.rate }
+  })
+  const gross = lines.reduce((a, l) => a + l.amount, 0)
+  const payout = Math.min(gross, AMBASSADOR_SLABS.cap)
+  const cur = lines.filter(l => l.count > 0).pop()
+  const next = AMBASSADOR_SLABS.slabs.find(sl => sl.from > n)
+  return { attendees: n, lines, gross, payout, capped: gross > AMBASSADOR_SLABS.cap, effectiveRate: n ? payout / n : null,
+    currentRate: cur?.rate ?? AMBASSADOR_SLABS.slabs[0].rate, toNextSlab: next ? next.from - n : null, nextRate: next?.rate ?? null, flat: n * AMBASSADOR_SLABS.flatRate }
+}
+/** Total pay for a campaign's attendees, spread across ambassadors with the assumed distribution. */
+export function ambassadorPlan(totalAttendees: number) {
+  const d = ASSUMPTIONS.AMBASSADOR_DISTRIBUTION; const base = d.reduce((a, b) => a + b, 0)
+  const each = d.map(x => Math.round(x * totalAttendees / base))
+  const slab = each.reduce((a, n) => a + ambassadorPayout(n).payout, 0)
+  return { ambassadors: d.length, attendees: each.reduce((a, b) => a + b, 0), slabTotal: slab, flatTotal: each.reduce((a, b) => a + b, 0) * AMBASSADOR_SLABS.flatRate,
+    pastSlab1: each.filter(n => n > 10).length, pastSlab2: each.filter(n => n > 25).length, perAmbassador: each }
 }
 
 const NUMS = ['impressions', 'clicks', 'reach', 'sessions', 'reg_starts', 'spend_inr', 'new_people', 'new_regs', 'interested_d', 'confirmed_d', 'cancelled_d', 'waitlisted_d', 'attendees', 'visits', 'opt_outs', 'intent_signals'] as const
@@ -84,6 +115,7 @@ export type CampaignMetrics = {
   showRate: number | null; costPerPerson: number | null; costPerReg: number | null; costPerAttendee: number | null;
   planToDateRegs: number | null; paceVsPlan: number | null; projectedRegs: number; projectedAttendees: number;
   projectedIfConfirmationRestored: number; attendeesBoughtToDate: number; costPerProjectedAttendee: number | null; optOutRate: number | null; intentRate: number | null;
+  startRate: number | null; formCompletion: number | null;
   confirmedNow: number; pendingNow: number; health: 'good' | 'watch' | 'bad' | 'n/a'; healthReason: string; experimentHint?: string;
 }
 
@@ -97,6 +129,32 @@ export type Snapshot = {
   campaigns: CampaignMetrics[]; projectedAttendees: number; actualAttendees: number;
   gap: number | null; progress: number | null; budget: number | null; budgetUsed: number | null;
   confirmation7d: number | null; confirmationPrev7d: number | null; alerts: Alert[];
+  /** Sign-up form: landing sessions -> registration starts -> completed registrations (from funnel facts). */
+  form: { sessions: number; starts: number; regs: number; startRate: number | null; completion: number | null; completion7d: number | null; abandoned: number }
+  formTest: FormTest | null
+}
+export type FormArm = { variant: 'A' | 'B'; views: number; starts: number; step2: number; completes: number; startRate: number | null; completion: number | null; oneTap: number; prototype: number }
+export type FormTest = { arms: { A: FormArm; B: FormArm }; lift: number | null; sample: number; from: string | null; to: string | null; rollout: { extraRegs: number; extraAttendees: number } | null }
+
+/** Variant comparison of the registration form. Counts each anonymous session once per step; respects the as-of date (IST). */
+export function formTest(events: FormEvent[], editionId: string, asOf: string): FormTest | null {
+  const ist = (t: string) => new Date(Date.parse(t) + 5.5 * 3600000).toISOString().slice(0, 10)
+  const ev = events.filter(e => e.edition_id === editionId && ist(e.at) <= asOf)
+  if (!ev.length) return null
+  const arm = (v: 'A' | 'B'): FormArm => {
+    const sets = { view: new Set<string>(), start: new Set<string>(), step2: new Set<string>(), complete: new Set<string>() }
+    let oneTap = 0; const proto = new Set<string>()
+    for (const e of ev) if (e.variant === v) {
+      sets[e.step].add(e.session_id)
+      if (e.step === 'complete' && (e.method === 'google' || e.method === 'whatsapp')) oneTap++
+      if (e.origin === 'prototype') proto.add(e.session_id)
+    }
+    const starts = sets.start.size, completes = [...sets.complete].filter(x => sets.start.has(x)).length
+    return { variant: v, views: sets.view.size, starts, step2: sets.step2.size, completes, startRate: div(starts, sets.view.size), completion: div(completes, starts), oneTap, prototype: proto.size }
+  }
+  const A = arm('A'), B = arm('B')
+  const days = ev.map(e => ist(e.at)).sort()
+  return { arms: { A, B }, lift: A.completion !== null && B.completion !== null ? B.completion - A.completion : null, sample: Math.min(A.starts, B.starts), from: days[0], to: days[days.length - 1], rollout: null }
 }
 
 function confirmationWindow(rows: Fact[], end: string, days: number, minRegs = 30) {
@@ -109,7 +167,7 @@ function confirmationWindow(rows: Fact[], end: string, days: number, minRegs = 3
 }
 
 export function snapshot(args: {
-  edition: Edition; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; asOf: string; filters?: Filters
+  edition: Edition; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; asOf: string; filters?: Filters; formEvents?: FormEvent[]
 }): Snapshot {
   const { edition: ed, targets, asOf } = args
   const f = args.filters || {}
@@ -161,6 +219,7 @@ export function snapshot(args: {
       planToDateRegs: planToDate, paceVsPlan: pace, projectedRegs: projRegs, projectedAttendees: projAtt, projectedIfConfirmationRestored: restored,
       attendeesBoughtToDate: bought, costPerProjectedAttendee: cpa,
       optOutRate: div(t.opt_outs, t.new_people), intentRate: div(t.intent_signals, t.new_people),
+      startRate: div(t.reg_starts, t.sessions), formCompletion: t.reg_starts > 0 ? Math.min(1, t.new_regs / t.reg_starts) : null,
       confirmedNow: t.confirmed_d, pendingNow: t.interested_d + t.waitlisted_d, health: 'n/a', healthReason: ''
     }
     return m
@@ -217,8 +276,30 @@ export function snapshot(args: {
     projectedAttendees: Math.round(outcome), actualAttendees: actual,
     gap: goal !== null ? goal - Math.round(outcome) : null, progress: goal ? outcome / goal : null,
     budget, budgetUsed: budget ? totals.spend_inr / budget : null,
-    confirmation7d: conf7, confirmationPrev7d: confPrev, alerts: []
+    confirmation7d: conf7, confirmationPrev7d: confPrev, alerts: [],
+    form: (() => {
+      const w = sum(rows.filter(r => r.day >= addDays(asOf, -6)))
+      return { sessions: totals.sessions, starts: totals.reg_starts, regs: totals.new_regs, startRate: div(totals.reg_starts, totals.sessions),
+        completion: totals.reg_starts > 0 ? Math.min(1, totals.new_regs / totals.reg_starts) : null,
+        completion7d: w.reg_starts >= 50 ? Math.min(1, w.new_regs / w.reg_starts) : null, abandoned: Math.max(0, totals.reg_starts - totals.new_regs) }
+    })(),
+    formTest: null
   }
+  const ft = args.formEvents ? formTest(args.formEvents, ed.id, asOf) : null
+  if (ft && ft.arms.A.completion && ft.arms.B.completion !== null && !eventStarted) {
+    // Rolling the winning form out to all remaining sign-ups: extra completions on future starts, half of them incremental.
+    const ratio = ft.arms.B.completion / ft.arms.A.completion - 1
+    let extraRegs = 0, extraAtt = 0
+    for (const m of cm) {
+      if (m.campaign.is_system) continue
+      const future = Math.max(0, m.projectedRegs - m.totals.new_regs)
+      const x = future * ratio * ASSUMPTIONS.FORM_INCREMENTALITY
+      const q = Math.min(1, (m.confirmation7d ?? m.confirmationRate ?? B) / B)
+      extraRegs += x; extraAtt += x * q * (m.campaign.expected_show_rate ?? ASSUMPTIONS.DEFAULT_SHOW_RATE)
+    }
+    ft.rollout = { extraRegs: Math.round(extraRegs), extraAttendees: Math.round(extraAtt) }
+  }
+  snap.formTest = ft
   snap.alerts = alerts(snap, eventDone)
   return snap
 }
@@ -242,6 +323,12 @@ function alerts(s: Snapshot, eventDone: boolean): Alert[] {
     const timeShare = s.daysElapsed / s.daysTotal
     if (s.budgetUsed - timeShare > 0.15) out.push({ id: 'burn', severity: 'warning', title: `Budget ${pct(s.budgetUsed)} spent at ${pct(timeShare)} of campaign time`, detail: 'Spend is ahead of the calendar.' })
   }
+  const ft = s.formTest
+  if (s.phase === 'in-flight' && ft && ft.lift !== null && ft.sample >= 200 && ft.lift >= 0.05) {
+    out.push({ id: 'form-test', severity: 'info', title: `Short sign-up form finishes ${pct(ft.arms.B.completion ?? 0)} vs ${pct(ft.arms.A.completion ?? 0)} (+${Math.round(ft.lift * 1000) / 10} pts)`, detail: ft.rollout ? `Rolling it out to all sign-ups adds about ${ft.rollout.extraAttendees} projected attendees. Experiment X6 has hit its scale threshold.` : 'Experiment X6 has hit its scale threshold.', metric: 'form_completion_lift', value: ft.lift })
+  } else if (s.phase === 'in-flight' && s.form.completion7d !== null && s.form.completion7d < 0.55) {
+    out.push({ id: 'form', severity: 'warning', title: `Only ${pct(s.form.completion7d)} of people who start the sign-up form finish it`, detail: `${s.form.abandoned.toLocaleString('en-IN')} abandoned starts so far. Test a shorter form with one-tap sign-in.`, metric: 'form_completion_7d', value: s.form.completion7d })
+  }
   for (const m of s.campaigns) {
     if (m.health === 'bad') out.push({ id: 'h-' + m.campaign.id, severity: 'warning', title: `${m.campaign.name}: ${m.healthReason}`, detail: m.experimentHint || '', campaignId: m.campaign.id })
     if (m.budgetUsed !== null && m.budgetUsed > 1) out.push({ id: 'ob-' + m.campaign.id, severity: 'critical', title: `${m.campaign.name} is over budget (${pct(m.budgetUsed)})`, detail: '', campaignId: m.campaign.id })
@@ -258,16 +345,18 @@ export function evaluateExperiment(exp: Experiment, s: Snapshot): ExperimentEval
   let value: number | null = null
   let sample = 0
   if (exp.metric === 'confirmation_rate_7d') { value = s.confirmation7d; sample = sumWindowRegs(s) }
+  else if (exp.metric === 'form_completion_lift') { value = s.formTest?.lift ?? null; sample = s.formTest?.sample ?? 0 }
   else if (m) {
     sample = exp.sample_metric === 'spend_inr' ? m.totals.spend_inr : m.totals.new_regs
     value = exp.metric === 'pace_vs_plan' ? m.paceVsPlan : exp.metric === 'cost_per_reg' ? m.costPerReg : m.costPerProjectedAttendee
   }
-  if (value === null || sample < exp.min_sample) return { exp, value, sample, verdict: 'insufficient data', explanation: `Needs ${exp.min_sample.toLocaleString('en-IN')} ${exp.sample_metric === 'spend_inr' ? 'rupees spent' : 'registrations'}; has ${sample.toLocaleString('en-IN')}.` }
+  if (value === null || sample < exp.min_sample) return { exp, value, sample, verdict: 'insufficient data', explanation: `Needs ${exp.min_sample.toLocaleString('en-IN')} ${exp.sample_metric === 'spend_inr' ? 'rupees spent' : exp.sample_metric === 'reg_starts' ? 'form starts per variant' : 'registrations'}; has ${sample.toLocaleString('en-IN')}.` }
   const better = exp.direction === 'higher' ? value >= exp.scale_threshold : value <= exp.scale_threshold
   const worse = exp.direction === 'higher' ? value < exp.stop_threshold : value > exp.stop_threshold
   const verdict = better ? 'scale' : worse ? 'stop' : 'hold'
   const cmp = exp.direction === 'higher' ? ['≥', '<'] : ['≤', '>']
-  return { exp, value, sample, verdict, explanation: `Scale if ${cmp[0]} ${exp.scale_threshold}, stop if ${cmp[1]} ${exp.stop_threshold}.` }
+  const fmt = (x: number) => exp.metric === 'form_completion_lift' ? `${x >= 0 ? '+' : ''}${Math.round(x * 1000) / 10} pts` : String(x)
+  return { exp, value, sample, verdict, explanation: `Scale if ${cmp[0]} ${fmt(exp.scale_threshold)}, stop if ${cmp[1]} ${fmt(exp.stop_threshold)}.` }
 }
 function sumWindowRegs(s: Snapshot) { return s.campaigns.reduce((a, m) => a + m.totals.new_regs, 0) }
 

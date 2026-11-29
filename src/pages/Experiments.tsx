@@ -7,7 +7,7 @@ import type { Experiment, ExperimentEval, MetricKey } from '../lib/metrics'
 import { inr, pct, num, cls, date } from '../lib/format'
 import { Card, PageHeader, Button, Badge, Modal, Field, Input, Select, Textarea, Empty } from '../components/ui'
 
-const fmtMetric = (m: MetricKey, v: number | null) => v === null ? '—' : m === 'cost_per_reg' || m === 'cost_per_projected_attendee' ? (v < 100 ? `₹${v.toFixed(1).replace(/\.0$/, '')}` : inr(v)) : pct(v, 1)
+const fmtMetric = (m: MetricKey, v: number | null) => v === null ? '—' : m === 'form_completion_lift' ? `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)} pts` : m === 'cost_per_reg' || m === 'cost_per_projected_attendee' ? (v < 100 ? `₹${v.toFixed(1).replace(/\.0$/, '')}` : inr(v)) : pct(v, 1)
 const verdictTone = { scale: 'good', hold: 'watch', stop: 'bad', 'insufficient data': 'neutral' } as const
 const verdictLabel = { scale: 'Scale', hold: 'Hold / change', stop: 'Stop or fix', 'insufficient data': 'Not enough data' }
 
@@ -30,7 +30,7 @@ export default function Experiments() {
             <div className="mt-4"><Gauge ev={ev} /></div>
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
               <div><div className="text-ink-500">Leading indicators</div><div className="text-ink-800 mt-0.5">{e.leading_indicator}</div></div>
-              <div><div className="text-ink-500">Sample</div><div className="text-ink-800 mt-0.5 tnum">{e.sample_metric === 'spend_inr' ? inr(ev.sample) : `${num(ev.sample)} registrations`} (min {e.sample_metric === 'spend_inr' ? inr(e.min_sample) : num(e.min_sample)})</div></div>
+              <div><div className="text-ink-500">Sample</div><div className="text-ink-800 mt-0.5 tnum">{e.sample_metric === 'spend_inr' ? inr(ev.sample) : e.sample_metric === 'reg_starts' ? `${num(ev.sample)} form starts per variant` : `${num(ev.sample)} registrations`} (min {e.sample_metric === 'spend_inr' ? inr(e.min_sample) : num(e.min_sample)})</div></div>
               <div><div className="text-ink-500">If better than scale threshold</div><div className="text-good-700 mt-0.5">{e.if_better}</div></div>
               <div><div className="text-ink-500">If worse than stop threshold</div><div className="text-bad-700 mt-0.5">{e.if_worse}</div></div>
             </div>
@@ -47,7 +47,8 @@ export default function Experiments() {
 function Gauge({ ev }: { ev: ExperimentEval }) {
   const e = ev.exp
   const vals = [e.scale_threshold, e.stop_threshold, ev.value ?? e.scale_threshold, e.baseline ?? e.scale_threshold]
-  const lo = Math.min(...vals) * 0.85, hi = Math.max(...vals) * 1.12
+  const mn = Math.min(...vals), mx = Math.max(...vals), span = (mx - mn) || Math.abs(mx) || 1
+  const lo = mn - span * 0.18, hi = mx + span * 0.18
   const x = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`
   const higher = e.direction === 'higher'
   const [badEnd, goodStart] = higher ? [e.stop_threshold, e.scale_threshold] : [e.scale_threshold, e.stop_threshold]
@@ -94,13 +95,13 @@ function ExperimentForm({ initial, onClose }: { initial: Experiment | null; onCl
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof f) => (e: any) => setF(x => ({ ...x, [k]: e.target.value }))
-  const labels: Record<string, string> = { pace_vs_plan: 'Registrations vs plan-to-date', confirmation_rate_7d: 'Confirmation rate, last 7 days', cost_per_reg: 'Cost per registration (Rs)', cost_per_projected_attendee: 'Cost per projected attendee (Rs)' }
+  const labels: Record<string, string> = { pace_vs_plan: 'Registrations vs plan-to-date', confirmation_rate_7d: 'Confirmation rate, last 7 days', cost_per_reg: 'Cost per registration (Rs)', cost_per_projected_attendee: 'Cost per projected attendee (Rs)', form_completion_lift: 'Completion lift, short vs old form (pts)' }
   async function save() {
     const sc = Number(f.scale_threshold), st = Number(f.stop_threshold)
     if (!f.name.trim() || !f.hypothesis.trim()) return setErr('Name and hypothesis are required.')
     if (!isFinite(sc) || !isFinite(st) || f.scale_threshold === '' || f.stop_threshold === '') return setErr('Thresholds must be numbers.')
     if (f.direction === 'higher' ? sc <= st : sc >= st) return setErr(f.direction === 'higher' ? 'For "higher is better", the scale threshold must be above the stop threshold.' : 'For "lower is better", the scale threshold must be below the stop threshold.')
-    if (f.metric !== 'confirmation_rate_7d' && !f.campaign_id) return setErr('Pick the campaign this metric is measured on.')
+    if (f.metric !== 'confirmation_rate_7d' && f.metric !== 'form_completion_lift' && !f.campaign_id) return setErr('Pick the campaign this metric is measured on.')
     setBusy(true)
     const row = { name: f.name.trim(), hypothesis: f.hypothesis.trim(), campaign_id: f.campaign_id || null, metric: f.metric, metric_label: labels[f.metric], direction: f.direction, baseline: f.baseline === '' ? null : Number(f.baseline),
       scale_threshold: sc, stop_threshold: st, min_sample: Math.max(0, parseInt(f.min_sample) || 0), sample_metric: f.sample_metric, leading_indicator: f.leading_indicator, review_cadence: f.review_cadence, if_better: f.if_better, if_worse: f.if_worse }
@@ -121,7 +122,7 @@ function ExperimentForm({ initial, onClose }: { initial: Experiment | null; onCl
       <Field label="Scale threshold"><Input value={f.scale_threshold} onChange={set('scale_threshold')} /></Field>
       <Field label="Stop threshold"><Input value={f.stop_threshold} onChange={set('stop_threshold')} /></Field>
       <Field label="Minimum sample"><Input value={f.min_sample} onChange={set('min_sample')} /></Field>
-      <Field label="Sample measured in"><Select value={f.sample_metric} onChange={set('sample_metric')}><option value="new_regs">Registrations</option><option value="spend_inr">Rupees spent</option></Select></Field>
+      <Field label="Sample measured in"><Select value={f.sample_metric} onChange={set('sample_metric')}><option value="new_regs">Registrations</option><option value="spend_inr">Rupees spent</option><option value="reg_starts">Form starts per variant</option></Select></Field>
       <Field label="Leading indicators" className="col-span-2"><Input value={f.leading_indicator} onChange={set('leading_indicator')} /></Field>
       <Field label="Action if better"><Input value={f.if_better} onChange={set('if_better')} /></Field>
       <Field label="Action if worse"><Input value={f.if_worse} onChange={set('if_worse')} /></Field>

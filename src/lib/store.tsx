@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { supabase } from './supabase'
-import type { Campaign, Edition, Experiment, Fact, Target, Task } from './metrics'
+import type { Campaign, Edition, Experiment, Fact, FormEvent, Target, Task } from './metrics'
 
 export type Owner = { id: string; name: string; role: string }
 export type ActivityRow = { id: number; at: string; edition_id: string; entity: string; entity_id: string; action: string; detail: any; actor: string }
 type Data = {
-  editions: Edition[]; owners: Owner[]; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; tasks: Task[]; experiments: Experiment[]; activity: ActivityRow[]
+  editions: Edition[]; owners: Owner[]; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; tasks: Task[]; experiments: Experiment[]; activity: ActivityRow[]; formEvents: FormEvent[]
 }
 type Toast = { id: number; kind: 'success' | 'error' | 'info'; text: string }
 type Ctx = Data & {
@@ -34,11 +34,12 @@ const LOADERS: Record<keyof Data, () => Promise<any[]>> = {
   editions: () => all('editions'), owners: () => all('owners', '*', 'id'),
   campaigns: () => all('campaigns', '*', 'id'), facts: () => all('funnel_daily', '*', 'id'), targets: () => all('targets', '*', 'id'),
   tasks: () => all('tasks', '*', 'created_at'), experiments: () => all('experiments', '*', 'id'),
+  formEvents: () => all('form_events', 'session_id,variant,step,method,at,origin,edition_id', 'id'),
   activity: async () => { const { data, error } = await supabase.from('activity_log').select('*').order('at', { ascending: false }).limit(200); if (error) throw error; return data || [] },
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<Data>({ editions: [], owners: [], campaigns: [], facts: [], targets: [], tasks: [], experiments: [], activity: [] })
+  const [data, setData] = useState<Data>({ editions: [], owners: [], campaigns: [], facts: [], targets: [], tasks: [], experiments: [], activity: [], formEvents: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [editionId, setEditionIdRaw] = useState(() => { try { return localStorage.getItem('edition') || 'MUM27' } catch { return 'MUM27' } })
