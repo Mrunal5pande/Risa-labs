@@ -271,8 +271,16 @@ async function chat(req: any) {
     const t0 = Date.now()
     let res = await gemini(model, body, key)
     console.log(`step ${step} model ${model} status ${res.status} ${Date.now() - t0}ms`)
-    if (!res.ok && (res.status === 404 || res.status === 400 && /not found|not supported/i.test(JSON.stringify(res.body)))) {
-      for (const m of MODELS.filter(x => x !== model)) { res = await gemini(m, body, key); if (res.ok) { model = m; break } }
+    const retryable = (r: typeof res) => !r.ok && ([404, 429, 500, 502, 503, 504].includes(r.status) || /not found|not supported|overloaded|unavailable/i.test(JSON.stringify(r.body)))
+    if (retryable(res)) {
+      await new Promise(r => setTimeout(r, 1200))
+      res = await gemini(model, body, key)
+      for (const m of MODELS.filter(x => x !== model)) {
+        if (!retryable(res)) break
+        res = await gemini(m, body, key)
+        console.log(`fallback ${m} status ${res.status}`)
+        if (res.ok) { model = m; break }
+      }
     }
     if (!res.ok) { lastErr = res.body?.error?.message || `HTTP ${res.status}`; break }
     const cand = res.body.candidates?.[0]
