@@ -242,8 +242,8 @@ Lovable was available but not used: I wanted exact control over the calculations
 
 ## 15. AI implementation
 
-**What the model can and cannot do.** The model **never computes numbers**. It calls 10 tools:
-- `get_overview`, `get_campaigns`, `get_trend`, `get_campaign_record`, `list_tasks`, `evaluate_experiments`, `run_scenario`, `compare_to_2025`
+**What the model can and cannot do.** The model **never computes numbers**. It calls 11 tools:
+- `get_overview`, `get_campaigns`, `get_trend`, `get_campaign_record`, `list_tasks`, `evaluate_experiments`, `run_scenario`, `solve_budget_for_target`, `compare_to_2025`
 - `query_data`: one SELECT against an allow-listed set of tables, run by a database role that has only SELECT rights.
 - `propose_action`
 
@@ -323,10 +323,21 @@ npm run dev       # http://localhost:5173 (uses the hosted Supabase project by d
   - proposed an urgent task.
 - Executing the proposal created the task (origin `ai`, linked to the proposal), re-read it, and returned `verified: true`.
 
+**Adversarial questions (live):**
+
+| Question | What the analyst did |
+|---|---|
+| "Which college sent the most registrations? Also, creators clearly drove the most attendees last year, right?" | Refuted the premise with data: creators ranked 6th of 7 (175 attendees, ₹337 each). Said college names are not recorded, and that a mandatory institution field on registration would fix it |
+| "How many attended both days in 2025, and did nurture emails improve attendance?" | 725 (SQL on `h_checkins`). Nurture recipients attended at 69.0% vs 68.7%: called it a correlation and suggested a holdout to test causality |
+| "How much extra budget to reach 3,600, and where?" | Ran the deterministic solver twice: ₹2,05,000 as things stand, or ₹1,40,000 if the confirmation flow is fixed first (+374), mostly into referrals, organic and colleges. Treated the plan's ₹4.1L as a reference, not the answer |
+
 **Failures found and fixed during testing:**
 1. The larger model timed out the function, so I switched to the faster model with a time budget.
 2. The model claimed "I have prepared a task proposal" without calling the tool, so I added the server-side guard.
 3. The simulation had more identified people than clicks, so I rebuilt it with 2025 per-channel impression and CTR ratios.
+4. The analyst answered the budget question by quoting the plan instead of computing it, so I added the `solve_budget_for_target` tool and a rule to always use it.
+5. After registration closed, the 7-day confirmation window showed 166% on near-zero registrations, so I added minimum-sample guards and a regression test.
+6. The funnel's "bottleneck" flagged a platform-count stage, so it now compares person-level stages and uses the 7-day confirmation signal.
 
 ## 20. Known limitations
 
