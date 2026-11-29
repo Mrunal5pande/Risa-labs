@@ -129,8 +129,10 @@ function Message({ m, onDecide }: { m: Msg; onDecide: (a: Action, confirm: boole
 
 function ActionCard({ a, onDecide }: { a: Action; onDecide: (a: Action, confirm: boolean) => void }) {
   const p = a.payload || {}
-  const rows: [string, any][] = a.kind === 'create_task' ? [['Task', p.title], ['Owner', p.owner_id], ['Priority', p.priority], ['Due', p.due_date], ['Campaign', p.campaign_id]]
-    : a.kind === 'update_campaign' ? [['Campaign', p.campaign_id], ...Object.entries(p.changes || {}).map(([k, v]) => [k.replace(/_/g, ' '), v] as [string, any])]
+  const s = useStore()
+  const camp = (id?: string) => id ? (s.campaigns.find(c => c.id === id)?.name || id) : undefined
+  const rows: [string, any][] = a.kind === 'create_task' ? [['Task', p.title], ['Owner', p.owner_id ? s.ownerName(p.owner_id) : undefined], ['Priority', p.priority], ['Due', p.due_date], ['Campaign', camp(p.campaign_id)]]
+    : a.kind === 'update_campaign' ? [['Campaign', camp(p.campaign_id)], ...Object.entries(p.changes || {}).map(([k, v]) => [k.replace(/_/g, ' '), v] as [string, any])]
       : [['Experiment', p.experiment_id], ['Decision', p.status], ['Note', p.decision_note]]
   return <div className="mt-3 rounded-lg border border-brand-200 bg-brand-50/40 p-3">
     <div className="flex items-center gap-2"><Badge tone="brand">Proposed change</Badge><span className="text-[13px] font-medium text-ink-900">{a.title}</span></div>
