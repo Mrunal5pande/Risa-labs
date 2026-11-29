@@ -91,7 +91,7 @@ export default function Analytics() {
       {camps.length === 0 ? <Card><Empty title="No campaigns match these filters" body="Clear a filter to see results." /></Card> : <>
         <div className="grid gap-4 grid-cols-1 xl:grid-cols-3">
           <Card title="Funnel and bottleneck" subtitle={live ? 'Stage conversion compared with CampusFest 2025 at registration close' : 'Stage conversion for the selected campaigns'}>
-            <FunnelBars stages={snap.funnel} benchmark={live ? bench?.funnel : undefined} />
+            <FunnelBars stages={snap.funnel} benchmark={live ? bench?.funnel : undefined} recent={snap.phase === 'in-flight' ? { rate: snap.confirmation7d, base: 0.958 } : undefined} />
             <p className="text-[11px] text-ink-500 mt-3 leading-relaxed">Impressions and clicks are anonymous platform counts and are not unique people. "Identified people" onwards are person-level and deduplicated.</p>
           </Card>
           <Card className="xl:col-span-2" title={`${METRICS.find(m => m.value === metric)!.label} by ${grain}`} subtitle="Stacked by campaign"
@@ -147,8 +147,8 @@ export default function Analytics() {
                 <BarChart data={[{ n: 'Projected now', v: totalProj }, { n: 'If confirmations recover', v: Math.round(restored) }]} margin={{ top: 16, right: 16, left: -4 }}>
                   <CartesianGrid stroke="#efeff1" vertical={false} /><XAxis dataKey="n" tickLine={false} /><YAxis tickLine={false} axisLine={false} width={48} />
                   <Tooltip content={<ChartTip />} cursor={{ fill: '#f7f7f8' }} />
-                  {goal && <ReferenceLine y={goal.attendee_goal} stroke="#079455" strokeDasharray="4 3" label={{ value: `Base ${num(goal.attendee_goal)}`, position: 'right', fontSize: 10, fill: '#067647' }} />}
-                  {stretch && <ReferenceLine y={stretch.attendee_goal} stroke="#9b9ba6" strokeDasharray="4 3" label={{ value: `Stretch ${num(stretch.attendee_goal)}`, position: 'right', fontSize: 10, fill: '#6e6e7a' }} />}
+                  {goal && <ReferenceLine ifOverflow="extendDomain" y={goal.attendee_goal} stroke="#079455" strokeDasharray="4 3" label={{ value: `Base ${num(goal.attendee_goal)}`, position: 'insideTopLeft', fontSize: 10, fill: '#067647' }} />}
+                  {stretch && <ReferenceLine ifOverflow="extendDomain" y={stretch.attendee_goal} stroke="#9b9ba6" strokeDasharray="4 3" label={{ value: `Stretch ${num(stretch.attendee_goal)}`, position: 'insideTopLeft', fontSize: 10, fill: '#6e6e7a' }} />}
                   <Bar dataKey="v" name="Attendees" fill="#3a37b5" barSize={56} radius={[3, 3, 0, 0]} />
                 </BarChart></ResponsiveContainer></div>
               <p className="text-xs text-ink-600 mt-2 leading-relaxed">Restoring the 7-day confirmation rate to the 2025 baseline for the registrations still to come is worth about <strong className="tnum">{num(restored - totalProj)}</strong> attendees. Past registrations keep their observed confirmation quality. <Tip text={DEF.projected} /></p>

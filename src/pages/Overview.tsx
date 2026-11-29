@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } from 'recharts'
+import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, BarChart, Bar, Cell } from 'recharts'
 import { AlertOctagon, AlertTriangle, Info, ArrowRight, Sparkles } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useSnap, DEF } from '../lib/useSnap'
@@ -30,6 +30,11 @@ export default function Overview() {
     return out
   }, [snap, s.facts, s.asOf])
 
+  const confDaily = useMemo(() => {
+    if (!snap) return []
+    const ids = new Set(snap.campaigns.map(c => c.campaign.id))
+    return series(s.facts, snap.edition, ids, s.asOf, 'day', addDays(s.asOf, -27)).map(r => ({ key: r.key, rate: r.new_regs >= 5 ? Math.min(1, (r.confirmed_d + r.cancelled_d) / r.new_regs) : null }))
+  }, [snap, s.facts, s.asOf])
   if (s.loading || !snap) return <div className="grid gap-4 md:grid-cols-4">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-28" />)}<Skeleton className="h-72 md:col-span-4" /></div>
   const goal = snap.targets.primary
   const stretch = snap.targets.stretch
@@ -87,7 +92,7 @@ export default function Overview() {
               <ComposedChart data={trend} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid stroke="#efeff1" vertical={false} />
                 <XAxis dataKey="day" tickFormatter={d => date(d)} minTickGap={36} tickLine={false} axisLine={{ stroke: '#e2e2e6' }} />
-                <YAxis tickLine={false} axisLine={false} tickFormatter={v => num(v)} width={48} />
+                <YAxis tickLine={false} axisLine={false} tickFormatter={v => num(v)} width={56} />
                 <Tooltip content={<ChartTip />} />
                 <Area dataKey="actual" name="Registrations" type="monotone" stroke="#3a37b5" strokeWidth={2} fill="#3a37b5" fillOpacity={0.07} dot={false} connectNulls={false} />
                 <Line dataKey="plan" name="Plan" type="monotone" stroke="#9b9ba6" strokeDasharray="4 4" strokeWidth={1.5} dot={false} />
@@ -108,7 +113,7 @@ export default function Overview() {
 
       <div className="grid gap-4 mt-4 grid-cols-1 xl:grid-cols-3">
         <Card title="Funnel" subtitle="Each bar shows the stage count; the rate is conversion from the previous stage">
-          <FunnelBars stages={snap.funnel} />
+          <FunnelBars stages={snap.funnel} recent={snap.phase === 'in-flight' ? { rate: snap.confirmation7d, base: 0.958 } : undefined} />
         </Card>
         <Card className="xl:col-span-2" title="Campaign scoreboard" subtitle="Ranked by cost per projected attendee (lower is better)" pad={false}
           action={<a href="#/analytics" className="text-xs text-brand-700 hover:underline">Full analysis</a>}>
@@ -129,12 +134,20 @@ export default function Overview() {
       </div>
 
       <div className="grid gap-4 mt-4 grid-cols-1 xl:grid-cols-2">
-        <Card title="Confirmation health" subtitle="Leading indicator for attendance: registrations confirming within 7 days">
-          <div className="flex items-baseline gap-4">
-            <div><div className="text-2xl font-semibold tnum">{pct(snap.confirmation7d)}</div><div className="text-xs text-ink-500 inline-flex items-center gap-1">last 7 days <Tip text={DEF.confirmation7d} /></div></div>
-            <div><div className="text-lg font-medium tnum text-ink-600">{pct(snap.confirmationPrev7d)}</div><div className="text-xs text-ink-500">prior 7 days</div></div>
-            <div><div className="text-lg font-medium tnum text-ink-600">95.8%</div><div className="text-xs text-ink-500">2025 baseline</div></div>
-          </div>
+        <Card title="Confirmation health" subtitle="Leading indicator for attendance: share of new registrations that confirm">
+          {snap.phase === 'in-flight' ? <>
+            <div className="flex items-baseline gap-5">
+              <div><div className={cls('text-2xl font-semibold tnum', (snap.confirmation7d ?? 1) < 0.85 && 'text-bad-700')}>{pct(snap.confirmation7d)}</div><div className="text-xs text-ink-500 inline-flex items-center gap-1">last 7 days <Tip text={DEF.confirmation7d} /></div></div>
+              <div><div className="text-lg font-medium tnum text-ink-600">{pct(snap.confirmationPrev7d)}</div><div className="text-xs text-ink-500">prior 7 days</div></div>
+              <div><div className="text-lg font-medium tnum text-ink-600">95.8%</div><div className="text-xs text-ink-500">2025 baseline</div></div>
+            </div>
+            <div className="h-28 mt-3"><ResponsiveContainer><BarChart data={confDaily} margin={{ top: 4, right: 0, left: -20, bottom: 0 }}>
+              <XAxis dataKey="key" tickFormatter={d => date(d)} tickLine={false} minTickGap={30} /><YAxis domain={[0, 1]} tickFormatter={v => pct(v)} tickLine={false} axisLine={false} width={44} ticks={[0, 0.5, 1]} />
+              <Tooltip content={<ChartTip fmt={(v: number) => pct(v)} />} cursor={{ fill: '#f7f7f8' }} />
+              <ReferenceLine y={0.958} stroke="#9b9ba6" strokeDasharray="3 3" />
+              <Bar dataKey="rate" name="Daily confirmation rate" radius={[2, 2, 0, 0]}>{confDaily.map(d => <Cell key={d.key} fill={(d.rate ?? 1) < 0.85 ? '#d92d20' : '#3a37b5'} />)}</Bar>
+            </BarChart></ResponsiveContainer></div>
+          </> : <p className="text-[13px] text-ink-700">Registration has closed. Final: <strong className="tnum">{pct((snap.totals.confirmed_d + snap.totals.cancelled_d) / Math.max(1, snap.totals.new_regs), 1)}</strong> of registrants ever confirmed ({num(snap.totals.confirmed_d + snap.totals.cancelled_d)} of {num(snap.totals.new_regs)}); {num(snap.totals.cancelled_d)} later cancelled and {num(snap.totals.waitlisted_d)} were left on the waitlist.</p>}
         </Card>
         <Card title="Upcoming and overdue tasks" action={<a href="#/tasks" className="text-xs text-brand-700 hover:underline">All tasks</a>}>
           {tasks.length === 0 ? <p className="text-[13px] text-ink-500 py-4">{live ? 'No open tasks.' : 'Historical edition has no tasks.'}</p> :

@@ -84,7 +84,7 @@ export type CampaignMetrics = {
   showRate: number | null; costPerPerson: number | null; costPerReg: number | null; costPerAttendee: number | null;
   planToDateRegs: number | null; paceVsPlan: number | null; projectedRegs: number; projectedAttendees: number;
   projectedIfConfirmationRestored: number; attendeesBoughtToDate: number; costPerProjectedAttendee: number | null; optOutRate: number | null; intentRate: number | null;
-  confirmedNow: number; pendingNow: number; health: 'good' | 'watch' | 'bad' | 'n/a'; healthReason: string;
+  confirmedNow: number; pendingNow: number; health: 'good' | 'watch' | 'bad' | 'n/a'; healthReason: string; experimentHint?: string;
 }
 
 export type Alert = { id: string; severity: 'critical' | 'warning' | 'info'; title: string; detail: string; campaignId?: string; metric?: string; value?: number }
@@ -99,11 +99,13 @@ export type Snapshot = {
   confirmation7d: number | null; confirmationPrev7d: number | null; alerts: Alert[];
 }
 
-function confirmationWindow(rows: Fact[], end: string, days: number) {
+function confirmationWindow(rows: Fact[], end: string, days: number, minRegs = 30) {
   const from = addDays(end, -(days - 1))
   const w = rows.filter(r => r.day >= from && r.day <= end)
   const t = sum(w)
-  return div(t.confirmed_d + t.cancelled_d, t.new_regs)
+  // A window with very few new registrations (e.g. after registration closes) gives meaningless ratios.
+  if (t.new_regs < minRegs) return null
+  return Math.min(1, (t.confirmed_d + t.cancelled_d) / t.new_regs)
 }
 
 export function snapshot(args: {
@@ -131,7 +133,7 @@ export function snapshot(args: {
     const budget = c.budget_inr
     const show = c.expected_show_rate ?? ASSUMPTIONS.DEFAULT_SHOW_RATE
     const confTD = div(t.confirmed_d + t.cancelled_d, t.new_regs)
-    const conf7 = confirmationWindow(cr, asOf, 7)
+    const conf7 = confirmationWindow(cr, asOf, 7, 5)
     const planToDate = c.target_regs ? c.target_regs * share : null
     const pace = planToDate && planToDate > 0 ? t.new_regs / planToDate : null
     // Projection of final registrations: pace-based when there is a plan, curve-based otherwise.
@@ -205,7 +207,7 @@ export function snapshot(args: {
     { key: 'confirmed', label: eventStarted ? 'Confirmed at event' : 'Confirmed now', value: stateConfirmed, rate: div(stateConfirmed, totals.new_regs), rateLabel: 'of registered' },
     eventStarted
       ? { key: 'attendees', label: 'Attended (verified, unique)', value: actual, rate: div(actual, totals.new_regs), rateLabel: 'per registration (walk-ins in numerator)' }
-      : { key: 'projected', label: 'Projected attendees', value: Math.round(projected), rate: div(projected, totals.new_regs), rateLabel: 'per registration (projection)' },
+      : { key: 'projected', label: 'Projected attendees', value: Math.round(projected), rate: div(projected - cm.filter(m => m.campaign.is_system).reduce((a, m) => a + m.projectedAttendees, 0), cm.filter(m => !m.campaign.is_system).reduce((a, m) => a + m.projectedRegs, 0)), rateLabel: 'of projected final registrations' },
   ]
 
   const budget = primary?.budget_inr ?? null
@@ -241,7 +243,7 @@ function alerts(s: Snapshot, eventDone: boolean): Alert[] {
     if (s.budgetUsed - timeShare > 0.15) out.push({ id: 'burn', severity: 'warning', title: `Budget ${pct(s.budgetUsed)} spent at ${pct(timeShare)} of campaign time`, detail: 'Spend is ahead of the calendar.' })
   }
   for (const m of s.campaigns) {
-    if (m.health === 'bad') out.push({ id: 'h-' + m.campaign.id, severity: 'warning', title: `${m.campaign.name}: ${m.healthReason}`, detail: m.campaign.objective || '', campaignId: m.campaign.id })
+    if (m.health === 'bad') out.push({ id: 'h-' + m.campaign.id, severity: 'warning', title: `${m.campaign.name}: ${m.healthReason}`, detail: m.experimentHint || '', campaignId: m.campaign.id })
     if (m.budgetUsed !== null && m.budgetUsed > 1) out.push({ id: 'ob-' + m.campaign.id, severity: 'critical', title: `${m.campaign.name} is over budget (${pct(m.budgetUsed)})`, detail: '', campaignId: m.campaign.id })
     if (m.optOutRate !== null && m.optOutRate > 0.08 && m.totals.new_people >= 50) out.push({ id: 'oo-' + m.campaign.id, severity: 'warning', title: `${m.campaign.name}: opt-out rate ${pct(m.optOutRate)}`, detail: 'High opt-outs predict weak attendance and burn the audience.', campaignId: m.campaign.id })
   }

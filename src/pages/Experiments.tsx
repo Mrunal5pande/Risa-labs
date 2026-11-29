@@ -7,7 +7,7 @@ import type { Experiment, ExperimentEval, MetricKey } from '../lib/metrics'
 import { inr, pct, num, cls, date } from '../lib/format'
 import { Card, PageHeader, Button, Badge, Modal, Field, Input, Select, Textarea, Empty } from '../components/ui'
 
-const fmtMetric = (m: MetricKey, v: number | null) => v === null ? '—' : m === 'cost_per_reg' || m === 'cost_per_projected_attendee' ? inr(v) : pct(v, 1)
+const fmtMetric = (m: MetricKey, v: number | null) => v === null ? '—' : m === 'cost_per_reg' || m === 'cost_per_projected_attendee' ? (v < 100 ? `₹${v.toFixed(1).replace(/\.0$/, '')}` : inr(v)) : pct(v, 1)
 const verdictTone = { scale: 'good', hold: 'watch', stop: 'bad', 'insufficient data': 'neutral' } as const
 const verdictLabel = { scale: 'Scale', hold: 'Hold / change', stop: 'Stop or fix', 'insufficient data': 'Not enough data' }
 
@@ -63,7 +63,7 @@ function Gauge({ ev }: { ev: ExperimentEval }) {
       <span className="absolute text-[10px] text-ink-500 -translate-x-1/2 top-0.5 tnum" style={{ left: x(e.stop_threshold) }}>stop {fmtMetric(e.metric, e.stop_threshold)}</span>
       <span className="absolute text-[10px] text-ink-500 -translate-x-1/2 top-0.5 tnum" style={{ left: x(e.scale_threshold) }}>scale {fmtMetric(e.metric, e.scale_threshold)}</span>
     </div>
-    <p className="text-[11px] text-ink-500">{ev.explanation}{e.baseline !== null && <> Baseline {fmtMetric(e.metric, e.baseline)}.</>}</p>
+    <p className="text-[11px] text-ink-500">{ev.verdict === 'insufficient data' ? ev.explanation : `Scale if ${higher ? '≥' : '≤'} ${fmtMetric(e.metric, e.scale_threshold)}, stop if ${higher ? '<' : '>'} ${fmtMetric(e.metric, e.stop_threshold)}.`}{e.baseline !== null && <> Baseline {fmtMetric(e.metric, e.baseline)}.</>}</p>
   </div>
 }
 

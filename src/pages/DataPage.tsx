@@ -63,7 +63,7 @@ export default function DataPage() {
           </ul>
         </Card>
         <Card title="Recent activity" pad={false}>
-          <div className="max-h-80 overflow-y-auto scrollbar-thin"><table className="w-full"><tbody>{s.activity.slice(0, 40).map(a => <tr key={a.id}><Td className="text-xs text-ink-500 tnum">{new Date(a.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</Td><Td className="text-xs">{a.entity} · {a.action}</Td><Td className="text-xs text-ink-600 truncate max-w-64">{a.detail?.after?.name || a.detail?.after?.title || a.detail?.name || a.detail?.title || ''}</Td></tr>)}</tbody></table></div>
+          {s.activity.length === 0 && <p className="text-[13px] text-ink-500 px-4 pb-4">No changes yet. Edits to campaigns and tasks appear here automatically (database triggers).</p>}<div className="max-h-80 overflow-y-auto scrollbar-thin"><table className="w-full"><tbody>{s.activity.slice(0, 40).map(a => <tr key={a.id}><Td className="text-xs text-ink-500 tnum">{new Date(a.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</Td><Td className="text-xs">{a.entity} · {a.action}</Td><Td className="text-xs text-ink-600 truncate max-w-64">{a.detail?.after?.name || a.detail?.after?.title || a.detail?.name || a.detail?.title || ''}</Td></tr>)}</tbody></table></div>
         </Card>
       </div>
       <Confirm open={reset} onClose={() => setReset(false)} onConfirm={doReset} busy={busy} confirmLabel="Reset demo" title="Reset the Mumbai 2027 demo?"

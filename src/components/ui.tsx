@@ -92,10 +92,11 @@ export function Field({ label, error, hint, children, className }: { label: stri
   return <label className={cls('block', className)}><span className="block text-xs font-medium text-ink-700 mb-1">{label}</span>{children}
     {error ? <span className="block text-xs text-bad-700 mt-1">{error}</span> : hint ? <span className="block text-xs text-ink-500 mt-1">{hint}</span> : null}</label>
 }
-const inputCls = 'w-full h-8.5 rounded-md border border-line bg-white px-2.5 text-[13px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-600/25 focus:border-brand-600 disabled:bg-ink-50'
-export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cls(inputCls, p.className)} />
-export const Select = ({ children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cls(inputCls, 'pr-7', p.className)}>{children}</select>
-export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cls(inputCls, 'h-auto py-2 min-h-20', p.className)} />
+const inputCls = 'h-8.5 rounded-md border border-line bg-white px-2.5 text-[13px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-600/25 focus:border-brand-600 disabled:bg-ink-50'
+const w = (c?: string) => /\bw-/.test(c || '') ? '' : 'w-full'
+export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cls(inputCls, w(p.className), p.className)} />
+export const Select = ({ children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cls(inputCls, w(p.className), 'pr-7', p.className)}>{children}</select>
+export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cls(inputCls, w(p.className), 'h-auto py-2 min-h-20', p.className)} />
 
 export function Empty({ icon, title, body, action }: { icon?: ReactNode; title: string; body?: ReactNode; action?: ReactNode }) {
   return <div className="flex flex-col items-center justify-center text-center py-10 px-4">{icon && <div className="text-ink-300 mb-2">{icon}</div>}

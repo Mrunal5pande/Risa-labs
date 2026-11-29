@@ -167,7 +167,7 @@ function CampaignDetail({ id }: { id: string }) {
         {kpi('Spend', inr(m.totals.spend_inr), c.budget_inr ? `${pct(m.budgetUsed)} of ${inr(c.budget_inr)}` : 'no budget in source', DEF.budgetUsed)}
         {kpi('Identified people', num(m.totals.new_people), c.target_people ? `target ${num(c.target_people)}` : undefined)}
         {kpi('Registrations', num(m.totals.new_regs), m.paceVsPlan !== null ? `${pct(m.paceVsPlan)} of plan-to-date` : `${pct(m.regRate)} of identified`, DEF.pace)}
-        {kpi('Confirmation 7d', pct(m.confirmation7d), `to date ${pct(m.confirmationRate)}`, DEF.confirmation7d)}
+        {c.channel === 'lifecycle' ? kpi('Edition confirmation 7d', pct(snap?.confirmation7d), `prior 7 days ${pct(snap?.confirmationPrev7d)} · baseline 95.8%`, DEF.confirmation7d) : kpi('Confirmation 7d', pct(m.confirmation7d), `to date ${pct(m.confirmationRate)}`, DEF.confirmation7d)}
         {kpi(snap?.phase === 'post-event' ? 'Attended' : 'Projected attendees', num(m.projectedAttendees), c.target_attendees ? `target ${num(c.target_attendees)}` : undefined, DEF.projected)}
         {kpi('Cost / attendee', inr(m.costPerProjectedAttendee), `cost / reg ${inr(m.costPerReg)}`, DEF.cpa)}
       </div>}

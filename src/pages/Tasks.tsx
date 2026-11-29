@@ -76,7 +76,7 @@ export default function Tasks() {
                   {dep && <span className={cls('inline-flex items-center gap-0.5', dep.status !== 'done' && 'text-watch-700')}><Link2 className="size-3" />after "{dep.title}"</span>}
                   <span className={cls('tnum', late && 'text-bad-700 font-medium')}>{late ? `Overdue · was due ${date(t.due_date)}` : `Due ${date(t.due_date)}`}</span></div>
               </div>
-              <Select value={t.status} onChange={e => setStatus(t, e.target.value)} className="h-7 text-xs w-28 shrink-0" aria-label="Task status">{ST.map(x => <option key={x} value={x}>{stLabel[x]}</option>)}</Select>
+              <Select value={t.status} onChange={e => setStatus(t, e.target.value)} className="h-7 text-xs w-32 shrink-0" aria-label="Task status">{ST.map(x => <option key={x} value={x}>{stLabel[x]}</option>)}</Select>
               <span className="flex gap-1 opacity-60 group-hover:opacity-100 shrink-0">
                 <button onClick={() => setEdit(t)} aria-label="Edit task" className="p-1 rounded hover:bg-ink-100"><Pencil className="size-3.5" /></button>
                 <button onClick={() => setDel(t)} aria-label="Delete task" className="p-1 rounded hover:bg-bad-50 text-bad-700"><Trash2 className="size-3.5" /></button></span>

@@ -48,3 +48,15 @@ test('Mumbai 2027 demo snapshot', () => {
   assert.equal(s.phase, 'in-flight')
   assert.ok(s.alerts.some(a => a.id === 'confirm'))
 })
+test('Mumbai demo projection is locked to the documented figures', () => {
+  const s = snap('MUM27', '2027-01-24')
+  assert.equal(s.projectedAttendees, 2189)
+  assert.equal(s.gap, 461)
+  assert.equal(Math.round(s.campaigns.reduce((a, m) => a + m.projectedIfConfirmationRestored, 0)), 2563)
+  assert.equal(s.totals.spend_inr, 166600)
+})
+test('confirmation rates never exceed 100% and are not reported for windows without registrations', () => {
+  const s = snap('CF25', '2025-04-20')
+  assert.equal(s.confirmation7d, null)
+  assert.ok(s.confirmationPrev7d === null || s.confirmationPrev7d <= 1)
+})
