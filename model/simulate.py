@@ -11,7 +11,8 @@ def share(d0,d1): # share of plan between day index d0..d1 (inclusive), curve t^
 camp=[ # id, plan channel, people pace, spend pace, confirm base
  ('M01','College Partnerships',1.06,1.00),('M03','Student Referrals',1.28,1.05),('M04','Campus Ambassadors',0.80,0.95),
  ('M05','Paid Social',0.70,1.08),('M06','Organic Search',1.00,0.90),('M07','Community Groups',0.95,1.00)]
-DIGI={'College Partnerships':(18,0.045,0.78),'Student Referrals':(15,0.048,0.75),'Campus Ambassadors':(20,0.036,0.76),'Paid Social':(30,0.021,0.77),'Organic Search':(20,0.035,0.79),'Community Groups':(23,0.038,0.77)}
+# impressions per identified person, CTR and sessions per click: 2025 observed per channel
+DIGI={'College Partnerships':(300,0.045,0.78),'Student Referrals':(177,0.048,0.75),'Campus Ambassadors':(228,0.036,0.76),'Paid Social':(250,0.021,0.77),'Organic Search':(236,0.035,0.79),'Community Groups':(263,0.038,0.77)}
 # impressions per identified person ~ 2025 ratios; CTR; sessions/click
 BUG=dt.date(2027,1,18)  # confirmations collapse after WhatsApp template v2 switch (note logged on M02)
 rows=[]
@@ -22,12 +23,12 @@ for cid,ch,pace,space in camp:
         people=round(p['people']*sh*pace*n()); regs=round(people*p['reg_rate']*random.uniform(0.9,1.1))
         if cid=='M05': regs=round(people*0.68*random.uniform(0.9,1.1))
         spend=round(p['budget']*sh*space*random.uniform(0.85,1.15)/100)*100
-        ipp,ctr,spc=DIGI[ch]; imp=round(people*ipp*n()*(1.6 if cid=='M05' else 1)); clk=round(imp*ctr*n()); ses=round(clk*spc)
+        ipp,ctr,spc=DIGI[ch]; imp=round(people*ipp*n()*(1.4 if cid=='M05' else 1)); clk=round(imp*ctr*n()); ses=round(clk*spc)
         cr=0.93 if d<BUG else 0.62
         if cid=='M05': cr=cr-0.06
         conf=round(regs*cr*random.uniform(0.95,1.05)); canc=1 if random.random()<regs*0.01 else 0
         opt=round(people*(0.11 if cid=='M05' else 0.03)*n()); sig=round(people*(0.42 if cid=='M05' else 0.62)*n())
-        rows.append([cid,d.isoformat(),imp,clk,round(imp*0.6),ses,round(regs*1.9),spend,people,regs,regs-conf,conf-canc,canc,0,0,0,opt,sig])
+        rows.append([cid,d.isoformat(),imp,clk,round(imp*0.62),ses,round(regs*1.9),spend,people,regs,regs-conf,conf-canc,canc,0,0,0,opt,sig])
 # Show-up engine: tooling + messaging spend, no acquisition
 for i in range((TODAY-START).days+1):
     d=START+dt.timedelta(days=i)
