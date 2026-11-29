@@ -282,6 +282,7 @@ async function chat(req: any) {
   const trace: any[] = []
   let model = MODELS[0], lastErr = ''
   const started = Date.now()
+  let guarded = false
   for (let step = 0; step < 8; step++) {
     const late = Date.now() - started > 85000 || step === 7
     const body: any = { systemInstruction: { parts: [{ text: systemPrompt(w, editionId, asOf) + (late ? '\n\nTIME LIMIT: answer now using only the tool results you already have; say what you could not check.' : '') }] }, contents, tools: [{ functionDeclarations: TOOLS }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } }
@@ -307,6 +308,14 @@ async function chat(req: any) {
     const calls = parts.filter((p: any) => p.functionCall)
     if (!calls.length) {
       const text = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join('\n').trim()
+      // Guard against claimed-but-not-made proposals: the confirm card only exists if propose_action was called.
+      const claims = /(propos|prepared a task|created a task|awaiting|waiting for your confirm|confirm (it )?below|confirmation card)/i.test(text)
+      if (claims && ctx.proposals.length === 0 && !guarded && step < 6) {
+        guarded = true
+        console.log('guard: reply claimed a proposal without calling propose_action')
+        contents.push({ role: 'user', parts: [{ text: 'SYSTEM CHECK: your reply says an action was proposed, but propose_action was not called, so no confirmation card exists. Either call propose_action now with a complete payload, or rewrite the reply without claiming a proposal.' }] })
+        continue
+      }
       return { reply: text || 'I could not produce an answer. Please rephrase the question.', trace, actions: ctx.proposals, model }
     }
     const responses = []
