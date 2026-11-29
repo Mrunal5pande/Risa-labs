@@ -309,7 +309,7 @@ async function chat(req: any) {
     if (!calls.length) {
       const text = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join('\n').trim()
       // Guard against claimed-but-not-made proposals: the confirm card only exists if propose_action was called.
-      const claims = /(propos|prepared a task|created a task|awaiting|waiting for your confirm|confirm (it )?below|confirmation card)/i.test(text)
+      const claims = /(propos|queued|prepared (a|the)|created (a|the) task|action card|confirmation card|confirm[^.\n]{0,40}below|waiting for your|awaiting your)/i.test(text)
       if (claims && ctx.proposals.length === 0 && !guarded && step < 6) {
         guarded = true
         console.log('guard: reply claimed a proposal without calling propose_action')
