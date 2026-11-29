@@ -1,0 +1,509 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Beginner's guide · Mrunal Pachpande</title><style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; @bottom-right { content: counter(page); } }
+body { font-family: Inter, sans-serif; color: #1f1f24; font-size: 10.5pt; line-height: 1.55; }
+.cover { height: 255mm; break-after: page; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+.cover .k { color: #3a37b5; font-weight: 600; font-size: 12pt; }
+.cover .title { font-size: 30pt; font-weight: 700; line-height: 1.12; margin: 8pt 0 14pt; letter-spacing: -.02em; }
+.cover p { font-size: 12pt; color: #55555f; max-width: 140mm; }
+.cover .meta { margin-top: 28pt; font-size: 11pt; color: #1f1f24; }
+h1 { font-size: 17pt; color: #18181b; margin: 22pt 0 8pt; padding-bottom: 5pt; border-bottom: 2px solid #3a37b5; page-break-after: avoid; }
+h1:first-of-type { margin-top: 0 }
+h2 { font-size: 13pt; margin: 16pt 0 6pt; color: #3a37b5; page-break-after: avoid; }
+p { margin: 0 0 7pt; } ul, ol { margin: 0 0 8pt 16pt; padding: 0; } li { margin: 2pt 0; }
+strong { color: #111; }
+blockquote { margin: 8pt 0 10pt; padding: 8pt 12pt; background: #f3f3fb; border-left: 3px solid #3a37b5; border-radius: 3px; color: #2a2a33; }
+blockquote p { margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 9.5pt; }
+thead { display: table-header-group; }
+th { background: #f1f1f5; text-align: left; font-weight: 600; color: #3f3f47; padding: 5pt 7pt; border-bottom: 1px solid #c9c9d0; }
+td { padding: 5pt 7pt; border-bottom: 1px solid #e6e6ea; vertical-align: top; }
+tr { page-break-inside: avoid; }
+a { color: #3a37b5; text-decoration: none; }
+</style></head><body><div class="cover"><div class="k">RISA Growth APM assignment · Challenge A: Attendee growth</div>
+<div class="title">CampusFest Growth Command Centre<br>A beginner's guide to the whole project</div>
+<p>What was asked, what data was given, what we found, the strategy, the product we built, how the AI analyst works, what was tested, and how to demo it. Explained in plain language.</p>
+<div class="meta"><b>Mrunal Pachpande</b><br>Live app: mrunal5pande.github.io/Risa-labs<br>Repository: github.com/Mrunal5pande/Risa-labs</div></div><h1>Part 1: What RISA asked for</h1>
+<p>RISA is hiring a <strong>Growth APM</strong> (Associate Product Manager focused on growth). To test candidates, they set a pretend scenario:</p>
+<blockquote>
+<p>You run the marketing for a big college festival in a major Indian city. You have limited time and money. Make it as successful as possible.</p>
+</blockquote>
+<p>You choose one of two goals:</p>
+<ul>
+<li><strong>Challenge A, Attendee Growth:</strong> get as many people as possible to actually show up.</li>
+<li><strong>Challenge B, Sponsorship Growth:</strong> collect as much sponsor money as possible before the festival.</li>
+</ul>
+<p>You must submit three things:</p>
+<ol>
+<li><strong>A 3-slide presentation</strong>, one slide answering each question:<ul>
+<li>Slide 1: How high can you aim, and why should we believe your number?</li>
+<li>Slide 2: Which 5 ideas would you try, which matter most, and which would you drop?</li>
+<li>Slide 3: How will you know early whether each idea is working, and what will you do about it?</li>
+</ul>
+</li>
+<li><strong>A working product</strong> the team could actually use to run the campaign: a dashboard showing performance, tools to manage campaigns and tasks, and a built-in <strong>AI assistant</strong> that answers questions using the real data.</li>
+<li><strong>A README</strong>: a document explaining your research, calculations, tools and limitations.</li>
+</ol>
+<p>They score you on: ambitious but realistic numbers (20%), ideas and prioritisation (20%), experimentation (15%), the dashboard (20%), the AI assistant (20%), and communication (5%).</p>
+<p>They also warned they'd <strong>test your product by changing data and asking tricky questions</strong>. So correctness and honesty matter more than looks.</p>
+<h1>Part 2: The data they gave us</h1>
+<p>Two Excel files, one per challenge. Both describe a <strong>fake festival called "CampusFest 2025"</strong> (12–13 April 2025). Every person and record in them is invented.</p>
+<p><strong>We chose Challenge A (attendees).</strong> The attendee file has:</p>
+<table>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>What it means in plain words</th>
+<th style="text-align: right;">Rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Campaigns</td>
+<td>The 7 marketing efforts: campus ambassadors, paid social ads, creator partners, college partnerships, student referrals, organic search, community groups</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>Daily Marketing</td>
+<td>For each campaign each day: how many saw the ad, how many clicked, how much money was spent</td>
+<td style="text-align: right;">483</td>
+</tr>
+<tr>
+<td>People</td>
+<td>Every person the festival knew about, and which campaign first reached them</td>
+<td style="text-align: right;">3,685</td>
+</tr>
+<tr>
+<td>Interest &amp; Engagement</td>
+<td>Actions people took: visited the page, downloaded the brochure, opened an email, opted out</td>
+<td style="text-align: right;">11,650</td>
+</tr>
+<tr>
+<td>Registrations</td>
+<td>People who signed up</td>
+<td style="text-align: right;">2,840</td>
+</tr>
+<tr>
+<td>Registration History</td>
+<td>How each sign-up's status changed over time (interested → confirmed → cancelled, etc.)</td>
+<td style="text-align: right;">5,911</td>
+</tr>
+<tr>
+<td>Check-ins</td>
+<td>Scans at the festival gate</td>
+<td style="text-align: right;">3,390</td>
+</tr>
+<tr>
+<td>Targets</td>
+<td>The goals: first 1,800 attendees, raised to 2,200 on 15 March. Budget ₹3,00,000</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why not Challenge B?</strong> The sponsor file had no cost data, didn't record actual money received, and contained only 24 signed deals, too few to analyse properly. Challenge A had far richer data.</p>
+<h1>Part 3: The traps hidden in the data</h1>
+<p>This is where many candidates go wrong. The data was deliberately designed to catch careless counting:</p>
+<ol>
+<li><strong>Duplicates.</strong> Some rows were copied twice by a system glitch (20 check-ins, 4 status changes, 2 marketing rows). We removed them.</li>
+<li><strong>Fake attendees.</strong> 60 "people" were internal staff, organisers or test accounts. Real goals count only <strong>external</strong> visitors.</li>
+<li><strong>Two-day festival.</strong> 725 people came on <strong>both</strong> days. Counting gate scans gives 3,310, but the real number of <strong>people</strong> is <strong>2,050</strong>.</li>
+<li><strong>Failed scans.</strong> 80 scans were "denied" or "pending". Only "admitted + verified" counts.</li>
+<li><strong>Status changes.</strong> A person might register, confirm, cancel, then re-confirm. You must use their <strong>latest</strong> status, and never let a later status leak into an earlier date.</li>
+<li><strong>Refunds.</strong> Two negative spend entries (₹2,000 and ₹500 credited back) must be subtracted.</li>
+<li><strong>Walk-ins.</strong> 125 people came without any campaign. They are "unknown source", not "free".</li>
+</ol>
+<blockquote>
+<p><strong>The true 2025 result:</strong> 2,050 attendees against a goal of 2,200 (93%), spending ₹2,74,000.</p>
+</blockquote>
+<h1>Part 4: What we discovered (the big insight)</h1>
+<p>We calculated what each campaign cost per person who actually showed up:</p>
+<table>
+<thead>
+<tr>
+<th>Campaign</th>
+<th style="text-align: right;">Spent</th>
+<th style="text-align: right;">Attendees</th>
+<th style="text-align: right;">Cost per attendee</th>
+<th style="text-align: right;">Show-up rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Student Referrals</td>
+<td style="text-align: right;">₹19,000</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;"><strong>₹69</strong></td>
+<td style="text-align: right;">79%</td>
+</tr>
+<tr>
+<td>Organic Search</td>
+<td style="text-align: right;">₹14,000</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">₹72</td>
+<td style="text-align: right;">78%</td>
+</tr>
+<tr>
+<td>College Partnerships</td>
+<td style="text-align: right;">₹31,000</td>
+<td style="text-align: right;">385</td>
+<td style="text-align: right;">₹81</td>
+<td style="text-align: right;"><strong>86%</strong></td>
+</tr>
+<tr>
+<td>Community Groups</td>
+<td style="text-align: right;">₹16,000</td>
+<td style="text-align: right;">165</td>
+<td style="text-align: right;">₹97</td>
+<td style="text-align: right;">83%</td>
+</tr>
+<tr>
+<td>Campus Ambassadors</td>
+<td style="text-align: right;">₹42,000</td>
+<td style="text-align: right;">390</td>
+<td style="text-align: right;">₹108</td>
+<td style="text-align: right;">75%</td>
+</tr>
+<tr>
+<td>Paid Social</td>
+<td style="text-align: right;">₹93,000</td>
+<td style="text-align: right;">340</td>
+<td style="text-align: right;">₹274</td>
+<td style="text-align: right;"><strong>50%</strong></td>
+</tr>
+<tr>
+<td>Creator Partners</td>
+<td style="text-align: right;">₹59,000</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;"><strong>₹337</strong></td>
+<td style="text-align: right;">50%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In plain words:</strong> the festival spent most of its money (55%) on paid ads and influencers. Those brought only about a quarter of attendees, cost 3–4× more each, and half their sign-ups never showed up. The cheap channels, friends inviting friends and college groups, worked far better.</p>
+<p>Other findings:</p>
+<ul>
+<li>Registrations dipped in early March, just before the goal was raised.</li>
+<li>People who downloaded the brochure showed up more (75% vs 62%), so that's an early warning signal.</li>
+<li>Nurture emails made no difference to attendance (69.1% vs 68.7%).</li>
+<li>88 people were left on a waitlist and never let in, and 575 confirmed people didn't come. That's lost attendance we can win back.</li>
+</ul>
+<h1>Part 5: The city, Mumbai</h1>
+<p>We chose Mumbai and backed it with researched facts:</p>
+<ul>
+<li><strong>About 792 colleges</strong> under the University of Mumbai, and about <strong>6.5 lakh students</strong> in its system. That's a huge pool of potential attendees.</li>
+<li><strong>Close to 1 crore people</strong> ride Mumbai's local trains every day. We picked a venue, <strong>NESCO Goregaon</strong>, that is reachable by the Western line and Metro 7.</li>
+<li><strong>Mood Indigo</strong> (IIT Bombay's festival) draws <strong>1.5 lakh+</strong> people, which proves the demand. In 2025 its gates got so crowded they cancelled pre-registrations, which shows why controlled registration matters.</li>
+</ul>
+<p>We imagined the next edition as <strong>CampusFest Mumbai 2027</strong>: a campaign from 7 Dec 2026, with the festival on 20–21 Feb 2027.</p>
+<h1>Part 6: The strategy (the 3 slides)</h1>
+<h2>Slide 1: How high can we aim?</h2>
+<p>We built a <strong>bottom-up model</strong>. Instead of guessing a big number, we calculated each channel step by step:</p>
+<blockquote>
+<p>Money spent ÷ cost to reach one person = people reached
+× share who register (from 2025) = registrations
+× share who show up (from 2025) = attendees</p>
+</blockquote>
+<p>One honest adjustment: <strong>the more you spend on a channel, the more each new person costs.</strong> You first reach the easy people, then it gets harder. We built that in.</p>
+<p><strong>Sanity check:</strong> when we fed 2025's spending into the model, it reproduced 2025's results exactly (2,050). So the model's structure works.</p>
+<p><strong>Results:</strong></p>
+<ul>
+<li><strong>Base target: 2,650 attendees</strong> on the same ₹3 lakh budget (+29%). We just move money from expensive channels to cheap ones.</li>
+<li><strong>Stretch target: 3,600 attendees</strong> on ₹4.1 lakh (+76%). The extra ₹1.1 lakh is released <strong>only if</strong> things are going well by week 6.</li>
+</ul>
+<p>The one number an interviewer will challenge is the show-up rate rising from 68.8% to 83.4%. Our answer:</p>
+<ul>
+<li>Most of the rise (to 77.8%) comes simply from spending on channels whose people showed up more in 2025. That part is backed by real data.</li>
+<li>The last 5.6 points come from the "Show-up Engine" (explained below). That part is an <strong>assumption</strong>, and we say so openly.</li>
+</ul>
+<h2>Slide 2: The five bets, ranked</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Rank</th>
+<th>Bet</th>
+<th>Plain explanation</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><strong>Squad Referrals</strong></td>
+<td>Registered students invite friends. They get a reward only when the friends actually attend</td>
+<td>Test 2 weeks, then double down</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><strong>College Partner Network</strong></td>
+<td>Partner with student councils at ~150 nearby colleges, who bring groups with a named "captain"</td>
+<td>Double down</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><strong>Corridor Ambassadors</strong></td>
+<td>Student ambassadors along two train routes, paid per person who actually attends</td>
+<td>Limited budget</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><strong>Show-up Engine</strong></td>
+<td>Confirm sign-ups quickly, remind them a week before, release the waitlist, give time slots</td>
+<td>Fund fully (it helps every channel)</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><strong>Paid ads, retargeting only</strong></td>
+<td>Ads only to people who already showed interest, paused if too expensive</td>
+<td>Limited, with a cost limit</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How we ranked them:</strong> each bet gets a score from three things. Attendees per ₹10,000 spent, multiplied by our confidence that it works, discounted if it takes longer to see results.</p>
+<p><strong>What we cut:</strong> influencer campaigns (₹337 per attendee), broad paid ads (₹274 per attendee, and most of the opt-outs), and free entry without registration (we couldn't measure it, and it's a crowd-safety risk).</p>
+<blockquote>
+<p><strong>The headline number:</strong> every ₹10,000 moved from broad ads to referrals buys about <strong>89 extra attendees</strong>.</p>
+</blockquote>
+<h2>Slide 3: How will we know it's working?</h2>
+<p>Each bet has a <strong>pre-decided rule</strong>: a number that says "scale this up" and a number that says "stop this". For example, for referrals:</p>
+<ul>
+<li>If one registration costs <strong>₹55 or less</strong> → scale it.</li>
+<li>If it costs <strong>more than ₹90</strong> → stop it.</li>
+</ul>
+<p>Each bet also has an <strong>early signal</strong> that warns us within days, not at the end. For example, "how many friends did each person invite by day 7?"</p>
+<table>
+<thead>
+<tr>
+<th>Bet</th>
+<th>Early signal</th>
+<th style="text-align: right;">Scale if</th>
+<th style="text-align: right;">Stop if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Squad referrals</td>
+<td>Invites per registrant by day 7</td>
+<td style="text-align: right;">≤ ₹55 per registration</td>
+<td style="text-align: right;">&gt; ₹90</td>
+</tr>
+<tr>
+<td>College councils</td>
+<td>Councils signed per week</td>
+<td style="text-align: right;">≥ 110% of plan</td>
+<td style="text-align: right;">&lt; 80%</td>
+</tr>
+<tr>
+<td>Corridor ambassadors</td>
+<td>Registrations per ambassador</td>
+<td style="text-align: right;">≥ 100% of plan</td>
+<td style="text-align: right;">&lt; 75%</td>
+</tr>
+<tr>
+<td>Show-up Engine</td>
+<td>Share confirmed within 72 hours</td>
+<td style="text-align: right;">≥ 95% confirmation</td>
+<td style="text-align: right;">&lt; 85%</td>
+</tr>
+<tr>
+<td>Paid retargeting</td>
+<td>Confirmation rate of paid registrants</td>
+<td style="text-align: right;">≤ ₹160 per attendee</td>
+<td style="text-align: right;">&gt; ₹220</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Check-in points:</strong></p>
+<ul>
+<li><strong>Week 3:</strong> stop anything failing its rule.</li>
+<li><strong>Week 6:</strong> release the extra budget only if we're on track.</li>
+<li><strong>Week 9:</strong> move money from finding new people to making sure registered people show up.</li>
+</ul>
+<p><strong>The loop:</strong> measure → detect a problem → diagnose why → decide what to do → verify it changed. This loop is built into the product.</p>
+<h1>Part 7: The product we built (Growth Command Centre)</h1>
+<p>It's a real website: <strong>https://mrunal5pande.github.io/Risa-labs/</strong></p>
+<p>At the top you can switch between two "editions":</p>
+<ul>
+<li><strong>2025 · historical:</strong> the real data RISA gave us. It <strong>cannot be edited</strong>; the database blocks any change.</li>
+<li><strong>Mumbai 2027 · live:</strong> our plan, with <strong>simulated</strong> data up to a pretend "today" of 24 Jan 2027, so you can see what running a live campaign looks like.</li>
+</ul>
+<p>There's also an <strong>"as of" date</strong> at the top. Change it to go back in time and see what the team would have seen on that day, without "knowing the future".</p>
+<p><strong>The seven pages:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overview</td>
+<td>The headline view: main number (projected attendees vs goal), registrations vs plan, budget spent, a "Needs attention" list of warnings, the funnel, a campaign ranking, a confirmation health chart, and upcoming tasks</td>
+</tr>
+<tr>
+<td>Growth analytics</td>
+<td>The deeper analysis. Filter by campaign, channel, status or date, and every chart updates. Shows the biggest bottleneck, weekly trends, a sortable comparison table, money spent vs results, and a forecast</td>
+</tr>
+<tr>
+<td>Campaigns</td>
+<td>Create, edit and delete campaigns, change their status, set budgets and targets. Click one for details, notes, change history, and a "Log results" button to type in daily numbers</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>A to-do list with owner, priority, due date and dependencies. Views for all / mine / overdue / next 7 days / completed. Tasks created by the AI are labelled "AI"</td>
+</tr>
+<tr>
+<td>Experiments</td>
+<td>Each bet's rule shown as a gauge (red / yellow / green) with the current value and a verdict: Scale, Hold, Stop, or Not enough data. "Record decision" logs what you decided and why</td>
+</tr>
+<tr>
+<td>AI Growth Analyst</td>
+<td>The chatbot (explained in Part 8)</td>
+</tr>
+<tr>
+<td>Data &amp; settings</td>
+<td>Where each number comes from, how the data was cleaned, definitions of every metric, assumptions, a log of all changes, and a "Reset demo" button that restores the original data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What the Mumbai demo shows (on purpose).</strong> We planted realistic problems in the simulated data for the product to catch:</p>
+<ul>
+<li>On 17 Jan someone switched to a new WhatsApp template and turned off the email backup. From 18 Jan, confirmations dropped from 95% to 62%.</li>
+<li>Ambassadors are behind plan (80%).</li>
+<li>Paid ads are expensive (₹281 per attendee).</li>
+<li>Referrals are doing great (127% of plan).</li>
+</ul>
+<p>The result: registrations are exactly on plan, but projected attendees are only 2,189 vs the 2,650 goal, because people aren't confirming.</p>
+<h1>Part 8: The AI Growth Analyst (how it works)</h1>
+<p><strong>The key design choice: the AI never does maths itself.</strong> Language models can make up numbers. So the AI only <strong>asks our calculation engine</strong> for numbers through 11 "tools", for example:</p>
+<ul>
+<li>"give me the overview"</li>
+<li>"give me each campaign's results"</li>
+<li>"show the daily trend"</li>
+<li>"read this campaign's notes"</li>
+<li>"calculate how much budget reaches 3,600"</li>
+<li>"run a safe database query"</li>
+<li>"propose an action"</li>
+</ul>
+<p>The engine is the same code the dashboard uses, so the chatbot and the dashboard always agree.</p>
+<p><strong>Rules we gave it:</strong></p>
+<ul>
+<li>Label every number: <strong>Observed</strong> (real 2025 data), <strong>Simulated</strong>, <strong>Calculated</strong>, <strong>Assumption</strong> or <strong>Estimate</strong>.</li>
+<li>Show the working.</li>
+<li>If the data can't answer, say so (for example, "we don't record college names").</li>
+<li>Disagree with the user if the data says they're wrong.</li>
+<li>Never change anything itself. It can only <strong>propose</strong>.</li>
+</ul>
+<p><strong>The full workflow:</strong></p>
+<ol>
+<li>You ask: "Where's the biggest bottleneck?"</li>
+<li>It checks the data, sees confirmations crashed on 18 Jan, and reads the campaign notes. It finds the WhatsApp change.</li>
+<li>It works out that fixing this recovers about <strong>374 attendees</strong>.</li>
+<li>It shows a <strong>proposal card</strong>: "Create urgent task: revert the template, owner, due date."</li>
+<li>You click <strong>Confirm</strong>.</li>
+<li>The task is created, re-read from the database to verify it, and marked "Applied · verified".</li>
+<li>The Tasks page now shows it, labelled "AI".</li>
+</ol>
+<p><strong>Safety:</strong></p>
+<ul>
+<li>The database query tool can only <strong>read</strong>, never write.</li>
+<li>Historical data can't be changed by anyone, including the AI.</li>
+<li>If the AI claims it proposed something without actually doing it, the server catches that and corrects it. This really happened in testing, which is why the check exists.</li>
+</ul>
+<p><strong>Which AI:</strong> Google's Gemini (free tier). It runs on the server, so your API key is never exposed. The fast "flash-lite" model answers in about 20–40 seconds; slower models are backups.</p>
+<h1>Part 9: The technology, in simple terms</h1>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Website (frontend)</td>
+<td>React + TypeScript + Tailwind + Recharts</td>
+<td>The screens and charts</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Supabase (Mumbai server)</td>
+<td>Stores everything so changes are saved permanently</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Gemini, run inside a Supabase "Edge Function"</td>
+<td>Keeps the key secret</td>
+</tr>
+<tr>
+<td>Hosting</td>
+<td>GitHub Pages</td>
+<td>Free; anyone with the link can open it</td>
+</tr>
+<tr>
+<td>Code storage</td>
+<td>Your GitHub repo</td>
+<td>Everything, including the original Excel file</td>
+</tr>
+<tr>
+<td>Model and slides</td>
+<td>Python scripts</td>
+<td>The slides are generated from the model, so numbers always match</td>
+</tr>
+</tbody>
+</table>
+<h1>Part 10: What was tested</h1>
+<ul>
+<li><strong>The 2025 numbers match the original Excel exactly</strong>: 2,050 attendees, ₹2,74,000 spend, 2,800 registrations.</li>
+<li><strong>8 automatic tests</strong> run on every code change. They check the key numbers, that filters change results, and that no "future" data leaks into past dates.</li>
+<li><strong>The full AI workflow</strong> was tested on the live site and verified in the database.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tricky question asked</th>
+<th>What the AI did</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Which college sent the most registrations?"</td>
+<td>Said honestly that we don't record college names, and what field would fix it</td>
+</tr>
+<tr>
+<td>"Creators drove the most attendees, right?"</td>
+<td>Disagreed with data: they ranked 6th of 7 (175 attendees, ₹337 each)</td>
+</tr>
+<tr>
+<td>"How much extra budget to reach 3,600?"</td>
+<td>About ₹2.05 lakh as things stand, or ₹1.4 lakh if the confirmation problem is fixed first</td>
+</tr>
+<tr>
+<td>"How many attended both days, and did emails help?"</td>
+<td>725 people; emails showed 69.0% vs 68.7%, called a correlation, not proof</td>
+</tr>
+</tbody>
+</table>
+<h1>Part 11: Honest limitations (say these in an interview)</h1>
+<ul>
+<li>All data is fake (RISA's), and the Mumbai in-progress numbers are simulated by us.</li>
+<li>The biggest assumption is the show-up boost from the Show-up Engine.</li>
+<li>"Which campaign gets credit" is based on first contact. That shows association, not proof that the campaign <em>caused</em> the visit.</li>
+<li>Anyone with the link can edit the Mumbai data, which is why there's a Reset button.</li>
+<li>The AI depends on Gemini being available.</li>
+</ul>
+<h1>Part 12: How to demo it in an interview</h1>
+<ol>
+<li>Open the <strong>Overview</strong> and say: "Registrations are on plan, but projected attendees are 83% of goal. Something is wrong with quality, not volume."</li>
+<li>Open <strong>Analytics</strong> and say: "The bottleneck is confirmation: 62% in the last 7 days versus a 95.8% baseline."</li>
+<li>Open the <strong>AI Analyst</strong> and ask the bottleneck question. It finds the WhatsApp change and proposes a task. Click <strong>Confirm</strong>.</li>
+<li>Open <strong>Tasks</strong> and show the new AI task.</li>
+<li>Open <strong>Experiments</strong> and say: "Referrals hit their scale rule; paid ads hit their stop rule."</li>
+<li>Switch to <strong>2025</strong> and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals."</li>
+<li>Afterwards, click <strong>Reset demo</strong> under Data &amp; settings.</li>
+</ol>
+<p><strong>Links</strong></p>
+<ul>
+<li>Live app: https://mrunal5pande.github.io/Risa-labs/</li>
+<li>Repository (code, README with every calculation, data, slides): https://github.com/Mrunal5pande/Risa-labs</li>
+</ul></body></html>
