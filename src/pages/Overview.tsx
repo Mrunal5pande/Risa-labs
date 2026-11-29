@@ -1,3 +1,4 @@
+import { RootCauseCard } from '../components/GrowthLevers'
 import { useMemo } from 'react'
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, BarChart, Bar, Cell } from 'recharts'
 import { AlertOctagon, AlertTriangle, Info, ArrowRight, Sparkles } from 'lucide-react'
@@ -158,6 +159,7 @@ export default function Overview() {
               <span className={cls('text-xs tnum w-16 text-right', late ? 'text-bad-700 font-medium' : 'text-ink-500')}>{late ? 'Overdue' : date(t.due_date)}</span></li> })}</ul>}
         </Card>
       </div>
+      {snap.edition.id === 'CF25' && snap.phase === 'post-event' && <div className="mt-4"><RootCauseCard /></div>}
     </>
   )
 }

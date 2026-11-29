@@ -71,7 +71,7 @@ def slide1():
   </div>
   <div><h2>Why the number is believable</h2>
     <ul class="pts">
-      <li><b>Same money, better mix</b>In 2025, paid social and creators took 55% of spend for 27% of attendees, at ₹274–337 each. Colleges and referrals cost ₹69–81.</li>
+      <li><b>Why 2025 fell 150 short (root cause)</b>Paid and creator sign-ups showed up at 50% vs 80% elsewhere (−306 attendees); early sign-ups faded without re-confirmation (−119).</li>
       <li><b>Show rate: 68.8% → {base_show*100:.1f}%</b>Channel mix explains the move to {mix_show*100:.1f}% (observed 2025 rates). The Show-up Engine adds the last 5.6 points (assumption).</li>
       <li><b>Audience is not the limit</b>The base case reaches ~0.5% of the University of Mumbai system's 6.5 lakh students across ~792 colleges.</li>
       <li><b>Venue access</b>NESCO Goregaon, on the Western line and Metro 7. Suburban rail carries close to 1 crore riders a day.</li>
@@ -84,7 +84,7 @@ def slide1():
 def slide2():
     order = sorted(P['bets'], key=lambda b: -b['score'])
     line = {'B3': 'Reward unlocks only when invited friends are admitted', 'B1': 'Student councils sign contingent passes with a named captain',
-            'B4': 'Two rail corridors; paid per verified attendee', 'B2': 'Confirm, re-confirm, release the waitlist; 10% holdout',
+            'B4': 'Two rail corridors; slab pay ₹30 / ₹40 / ₹55 per verified attendee', 'B2': 'Short one-tap sign-up form; confirm, re-confirm, release waitlist',
             'B5': 'Warm audiences only; paused above ₹220 per attendee'}
     dec = {'B3': ('Double down', 't-dd'), 'B1': ('Double down', 't-dd'), 'B4': ('Limited', 't-lim'), 'B2': ('Fund fully: enabler', 't-en'), 'B5': ('Limited, gated', 't-test')}
     rows = ''.join(f"""<tr><td class="b">{i}</td><td><b>{b['name'].split(' (')[0]}</b><span class="sub">{line[b['id']]}</span></td><td class="r">{inr(b['budget'])}</td><td class="r b">+{f(b['contrib'])}</td><td class="r">{inr(b['budget']/b['contrib'])}</td><td class="r b ind">{b['score']:.0f}</td><td><span class="tag {dec[b['id']][1]}">{dec[b['id']][0]}</span></td></tr>""" for i, b in enumerate(order, 1))
@@ -92,7 +92,7 @@ def slide2():
 <div class="content" style="grid-template-columns: 1.75fr 1fr">
   <div><h2>Five bets, ranked</h2>
     <table><tr><th>#</th><th>Bet and mechanism</th><th class="r">Budget</th><th class="r">Attendees</th><th class="r">₹ / attendee</th><th class="r">Score</th><th>Decision</th></tr>{rows}</table>
-    <p class="muted" style="font-size:17px;margin-top:16px;line-height:1.45">Score = attendees per ₹10k × confidence ÷ (1 + 0.1 × weeks to first signal). The Show-up Engine ranks 4th on efficiency but is funded in full: it lifts every channel's show rate.</p>
+    <p class="muted" style="font-size:17px;margin-top:16px;line-height:1.45">Score = attendees per ₹10k × confidence ÷ (1 + 0.1 × weeks to first signal). The Sign-up &amp; Show-up Engine is funded in full because it lifts every channel. Its +167 excludes the short sign-up form (+107 to +236 more), which must win its A/B test first.</p>
   </div>
   <div><h2>What we cut, and why</h2>
     <ul class="pts">
@@ -109,8 +109,9 @@ def slide2():
 def slide3():
     rows = [('Squad referrals', 'Invites per registrant by day 7', '₹ per registration', '≤ ₹55', '> ₹90', 'Weekly'),
             ('College councils', 'Councils signed per week', 'Registrations vs plan', '≥ 110%', '< 80%', 'Weekly'),
-            ('Corridor ambassadors', 'Registrations per ambassador', 'Registrations vs plan', '≥ 100%', '< 75%', 'Weekly'),
+            ('Corridor ambassadors', 'Ambassadors past the 10-attendee slab', 'Registrations vs plan', '≥ 100%', '< 75%', 'Weekly'),
             ('Show-up Engine', 'Share confirmed within 72 hours', 'Confirmation rate, 7 days', '≥ 95%', '< 85%', 'Twice weekly'),
+            ('Short sign-up form', 'One-tap share; step-2 drop-off', 'Completion vs old form', '≥ +5 pts', '< 0 pts', 'Daily'),
             ('Paid retargeting', 'Confirmation rate of paid registrants', '₹ per projected attendee', '≤ ₹160', '> ₹220', 'Every 3 days')]
     trs = ''.join(f"<tr><td class='b'>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td class='r good b'>{r[3]}</td><td class='r bad b'>{r[4]}</td><td>{r[5]}</td></tr>" for r in rows)
     steps = [('1 · Measure', 'Daily results per campaign'), ('2 · Detect', 'Engine flags pace, confirmation and cost breaks'),

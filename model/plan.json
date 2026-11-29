@@ -264,13 +264,13 @@
   },
   {
    "id": "B2",
-   "name": "Show-up Engine",
+   "name": "Sign-up & Show-up Engine",
    "channel": "(all registrants)",
    "budget": 35000,
    "contrib": 167,
    "confidence": 0.7,
    "weeks_to_signal": 2,
-   "risk": "Message fatigue; WhatsApp template approval",
+   "risk": "Message fatigue; WhatsApp template approval; form change hurts trust",
    "decision": "Double down",
    "att_per_10k": 47.7,
    "score": 27.8
@@ -290,7 +290,7 @@
   },
   {
    "id": "B4",
-   "name": "Corridor Ambassadors (pay per attendee)",
+   "name": "Corridor Ambassadors (slab pay per attendee)",
    "channel": "Campus Ambassadors",
    "budget": 50000,
    "contrib": 480,

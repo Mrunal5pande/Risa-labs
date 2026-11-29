@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { FUNCTIONS_URL, PUBLIC_KEY } from '../lib/supabase'
 import { ExternalLink } from 'lucide-react'
 import { ambassadorPayout, ambassadorPlan, AMBASSADOR_SLABS, type Snapshot } from '../lib/metrics'
 import { inr, num, pct, cls } from '../lib/format'
@@ -70,5 +71,29 @@ export function AmbassadorPayoutCard({ projectedAttendees }: { projectedAttendee
         <p>For {num(plan.attendees)} projected attendees: {plan.pastSlab1} {plan.pastSlab1 === 1 ? 'ambassador reaches' : 'ambassadors reach'} the ₹40 slab and {plan.pastSlab2} {plan.pastSlab2 === 1 ? 'reaches' : 'reach'} ₹55. Average pay ₹{Math.round(plan.slabTotal / Math.max(1, plan.attendees))} per attendee. Money moves to the people who bring the most, without raising the total. <Tip text={DEF.slabs} /></p>
       </div>
     </div>
+  </Card>
+}
+
+type Cause = { cause: string; evidence: string; attendees_lost: number; closes_gap_alone: boolean; label: string; addressed_by: string }
+/** 2025 root-cause analysis: the same deterministic tool the AI analyst uses (person-level SQL, read-only). */
+export function RootCauseCard() {
+  const [d, setD] = useState<{ gap: number; causes: Cause[]; note: string; no_show_by_final_status: Record<string, number> } | null>(null)
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    fetch(`${FUNCTIONS_URL}/analyst`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${PUBLIC_KEY}`, apikey: PUBLIC_KEY }, body: JSON.stringify({ mode: 'tool', name: 'root_cause_2025', args: {} }) })
+      .then(r => r.json()).then(j => j.causes ? setD(j) : setErr(j.error || 'Unavailable')).catch(e => setErr(String(e.message || e)))
+  }, [])
+  const max = d ? Math.max(...d.causes.map(c => c.attendees_lost)) : 1
+  return <Card title="Why 2025 missed its goal: root causes" subtitle="Each cause measured as attendees lost against the best comparable group, from person-level records">
+    {!d ? <p className="text-[13px] text-ink-500">{err ? `Root-cause analysis unavailable (${err}).` : 'Calculating from person-level records…'}</p> : <>
+      <div className="space-y-3">
+        {[...d.causes].sort((a, b) => b.attendees_lost - a.attendees_lost).map(c => <div key={c.cause}>
+          <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="font-medium text-ink-900">{c.cause}</span><span className="tnum font-semibold text-bad-700 whitespace-nowrap">−{num(c.attendees_lost)}{c.closes_gap_alone && <Badge tone="bad" className="ml-2">closes the gap alone</Badge>}</span></div>
+          <div className="h-1.5 rounded bg-ink-100 mt-1"><div className="h-1.5 rounded bg-bad-600" style={{ width: `${(c.attendees_lost / max) * 100}%` }} /></div>
+          <div className="text-[11px] text-ink-500 mt-1">{c.evidence}. <span className="text-ink-600">Fix: {c.addressed_by}.</span> <span className="italic">{c.label}</span></div>
+        </div>)}
+      </div>
+      <p className="text-[11px] text-ink-500 mt-3">Goal 2,200, actual 2,050, gap {num(d.gap)}. {d.note} Registered no-shows by final status: {Object.entries(d.no_show_by_final_status).map(([k, v]) => `${k} ${v}`).join(', ')}.</p>
+    </>}
   </Card>
 }
