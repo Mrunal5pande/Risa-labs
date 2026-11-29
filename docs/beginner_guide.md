@@ -77,6 +77,22 @@ Other findings:
 - People who downloaded the brochure showed up more (75% vs 62%), so that's an early warning signal.
 - Nurture emails made no difference to attendance (69.1% vs 68.7%).
 - 88 people were left on a waitlist and never let in, and 575 confirmed people didn't come. That's lost attendance we can win back.
+- **Half the sign-up forms were abandoned.** 5,548 people started registering, but only 2,800 finished (50.5%).
+
+## Root-cause analysis: why did 2025 fall 150 short of its goal?
+
+A root-cause analysis (RCA) asks *why* a result happened, not just *what* happened. For each possible cause, we asked: "if this group had done as well as a comparable group, how many more people would have come?"
+
+| Cause | What the data shows | Attendees lost | Enough on its own to close the gap of 150? |
+|---|---|---:|---|
+| Paid ads and influencer sign-ups didn't show up | 1,030 sign-ups came at 50%, everyone else at 80% | **306** | **Yes, twice over** |
+| Early sign-ups forgot | People who signed up 4–9 weeks early came at 64%, late sign-ups at 73% | **119** | No |
+| People gave up on the form | 2,748 of 5,548 abandoned it | **~96** (if 5 points more finished) | No |
+| Turned away at the gate | 60 registered people were denied or unverified and never got in | **60** | No |
+
+**In plain words:** the festival didn't fail because too few people heard about it. It failed because money went to channels whose sign-ups didn't come, and nobody reminded early sign-ups to come. (These causes overlap, so you can't simply add the numbers up.)
+
+The app shows this as a card on the 2025 Overview, and the AI can explain it.
 
 # Part 5: The city, Mumbai
 
@@ -118,8 +134,8 @@ The one number an interviewer will challenge is the show-up rate rising from 68.
 |---:|---|---|---|
 | 1 | **Squad Referrals** | Registered students invite friends. They get a reward only when the friends actually attend | Test 2 weeks, then double down |
 | 2 | **College Partner Network** | Partner with student councils at ~150 nearby colleges, who bring groups with a named "captain" | Double down |
-| 3 | **Corridor Ambassadors** | Student ambassadors along two train routes, paid per person who actually attends | Limited budget |
-| 4 | **Show-up Engine** | Confirm sign-ups quickly, remind them a week before, release the waitlist, give time slots | Fund fully (it helps every channel) |
+| 3 | **Corridor Ambassadors** | Student ambassadors along two train routes, paid per person who actually attends, using **pay slabs** (see below) | Limited budget |
+| 4 | **Sign-up & Show-up Engine** | A **short one-tap sign-up form** (see below), then confirm sign-ups quickly, remind them a week before, release the waitlist, give time slots | Fund fully (it helps every channel) |
 | 5 | **Paid ads, retargeting only** | Ads only to people who already showed interest, paused if too expensive | Limited, with a cost limit |
 
 **How we ranked them:** each bet gets a score from three things. Attendees per ₹10,000 spent, multiplied by our confidence that it works, discounted if it takes longer to see results.
@@ -127,6 +143,35 @@ The one number an interviewer will challenge is the show-up rate rising from 68.
 **What we cut:** influencer campaigns (₹337 per attendee), broad paid ads (₹274 per attendee, and most of the opt-outs), and free entry without registration (we couldn't measure it, and it's a crowd-safety risk).
 
 > **The headline number:** every ₹10,000 moved from broad ads to referrals buys about **89 extra attendees**.
+
+### Pay slabs for ambassadors
+
+Instead of a flat fee, each ambassador earns more per person as they bring more people. They are paid only for people who **actually attend** (checked in at the gate), never for sign-ups.
+
+| People an ambassador brings who attend | Pay for each of those people |
+|---|---:|
+| First 10 | ₹30 |
+| 11th to 25th | ₹40 |
+| 26th onwards | ₹55 |
+| Most any one ambassador can earn | ₹2,500 |
+
+**Why the higher rate applies only above each line:** this works like income-tax slabs. Someone with 11 people earns 10 × ₹30 + 1 × ₹40 = ₹340, not 11 × ₹40. If crossing a line raised the pay on *all* earlier people, the 50th person would suddenly be worth hundreds of rupees, and ambassadors would be tempted to push fake sign-ups at the last minute.
+
+**Why 10 and 25, not 50:** we plan for 40 ambassadors bringing 480 people, about 12 each, so a first line at 50 would almost never be reached.
+
+**What it costs:** about ₹16,900 for 480 attendees, versus ₹19,200 at a flat ₹40. The total is cheaper, and the best ambassadors earn more. (How evenly people are spread across ambassadors is an **assumption**, because 2025 didn't record it.) The campaign page in the app has a calculator: type a number and see the pay.
+
+### Fixing the sign-up form
+
+In 2025, half the people who started the form gave up. The new form:
+
+- has a **progress bar** ("1. Sign in → 2. About you → 3. Done") so people know it's short;
+- offers **one-tap "Continue with Google" or "Continue with WhatsApp"**, so no typing of name, email or phone;
+- asks only **4 things instead of 9**: name, phone, college and year.
+
+We built it as a working **prototype** inside the app (the "Sign-up form (prototype)" page). It randomly shows either the old 9-field form (A) or the new short form (B), and counts how many people start and finish each. That is called an **A/B test**. It never saves what you type, only anonymous counts.
+
+**Result of the pilot week (simulated):** the old form 50.7% finished, the new form 66.1%, **15.5 points better**. Using it for everyone from now on would add about **107 attendees**. We don't count this in the 2,650 target until it's proven with real traffic.
 
 ## Slide 3: How will we know it's working?
 
@@ -141,8 +186,9 @@ Each bet also has an **early signal** that warns us within days, not at the end.
 |---|---|---:|---:|
 | Squad referrals | Invites per registrant by day 7 | ≤ ₹55 per registration | > ₹90 |
 | College councils | Councils signed per week | ≥ 110% of plan | < 80% |
-| Corridor ambassadors | Registrations per ambassador | ≥ 100% of plan | < 75% |
+| Corridor ambassadors | Ambassadors past the 10-person slab | ≥ 100% of plan | < 75% |
 | Show-up Engine | Share confirmed within 72 hours | ≥ 95% confirmation | < 85% |
+| Short sign-up form | Share using one-tap sign-in | ≥ 5 points better than the old form | Worse than the old form |
 | Paid retargeting | Confirmation rate of paid registrants | ≤ ₹160 per attendee | > ₹220 |
 
 **Check-in points:**
@@ -164,7 +210,7 @@ At the top you can switch between two "editions":
 
 There's also an **"as of" date** at the top. Change it to go back in time and see what the team would have seen on that day, without "knowing the future".
 
-**The seven pages:**
+**The pages:**
 
 | Page | What it does |
 |---|---|
@@ -175,6 +221,7 @@ There's also an **"as of" date** at the top. Change it to go back in time and se
 | Experiments | Each bet's rule shown as a gauge (red / yellow / green) with the current value and a verdict: Scale, Hold, Stop, or Not enough data. "Record decision" logs what you decided and why |
 | AI Growth Analyst | The chatbot (explained in Part 8) |
 | Data & settings | Where each number comes from, how the data was cleaned, definitions of every metric, assumptions, a log of all changes, and a "Reset demo" button that restores the original data |
+| Sign-up form (prototype) | The registration page a student would see, with the old and the new form, feeding the A/B test |
 
 **What the Mumbai demo shows (on purpose).** We planted realistic problems in the simulated data for the product to catch:
 
@@ -182,12 +229,13 @@ There's also an **"as of" date** at the top. Change it to go back in time and se
 - Ambassadors are behind plan (80%).
 - Paid ads are expensive (₹281 per attendee).
 - Referrals are doing great (127% of plan).
+- Only 52% of people who start the form finish it, and the short form test is winning (+15.5 points).
 
 The result: registrations are exactly on plan, but projected attendees are only 2,189 vs the 2,650 goal, because people aren't confirming.
 
 # Part 8: The AI Growth Analyst (how it works)
 
-**The key design choice: the AI never does maths itself.** Language models can make up numbers. So the AI only **asks our calculation engine** for numbers through 11 "tools", for example:
+**The key design choice: the AI never does maths itself.** Language models can make up numbers. So the AI only **asks our calculation engine** for numbers through 14 "tools", for example:
 
 - "give me the overview"
 - "give me each campaign's results"
@@ -195,6 +243,9 @@ The result: registrations are exactly on plan, but projected attendees are only 
 - "read this campaign's notes"
 - "calculate how much budget reaches 3,600"
 - "run a safe database query"
+- "how is the sign-up form test doing?"
+- "what would an ambassador with 30 attendees earn?"
+- "why did 2025 miss its goal?" (a fixed root-cause calculation)
 - "propose an action"
 
 The engine is the same code the dashboard uses, so the chatbot and the dashboard always agree.
@@ -239,7 +290,7 @@ The engine is the same code the dashboard uses, so the chatbot and the dashboard
 # Part 10: What was tested
 
 - **The 2025 numbers match the original Excel exactly**: 2,050 attendees, ₹2,74,000 spend, 2,800 registrations.
-- **8 automatic tests** run on every code change. They check the key numbers, that filters change results, and that no "future" data leaks into past dates.
+- **11 automatic tests** run on every code change. They check the key numbers, that filters change results, that no "future" data leaks into past dates, that the pay slabs calculate correctly, and that the form test counts each visitor once.
 - **The full AI workflow** was tested on the live site and verified in the database.
 
 | Tricky question asked | What the AI did |
@@ -248,6 +299,8 @@ The engine is the same code the dashboard uses, so the chatbot and the dashboard
 | "Creators drove the most attendees, right?" | Disagreed with data: they ranked 6th of 7 (175 attendees, ₹337 each) |
 | "How much extra budget to reach 3,600?" | About ₹2.05 lakh as things stand, or ₹1.4 lakh if the confirmation problem is fixed first |
 | "How many attended both days, and did emails help?" | 725 people; emails showed 69.0% vs 68.7%, called a correlation, not proof |
+| "Is the short form working? What would an ambassador with 30 attendees earn?" | 66.1% vs 50.7% (+15.5 points), worth about 107 attendees; ₹1,175 (10×₹30 + 15×₹40 + 5×₹55) |
+| "Why did 2025 miss its goal?" | Ranked the four root causes (306, 119, 96, 60 attendees) and said the paid-ad cause alone explains the gap |
 
 # Part 11: Honest limitations (say these in an interview)
 
@@ -256,6 +309,8 @@ The engine is the same code the dashboard uses, so the chatbot and the dashboard
 - "Which campaign gets credit" is based on first contact. That shows association, not proof that the campaign *caused* the visit.
 - Anyone with the link can edit the Mumbai data, which is why there's a Reset button.
 - The AI depends on Gemini being available.
+- The one-tap Google and WhatsApp buttons are simulated in the prototype; a real launch would plug in Google sign-in and a WhatsApp verification service.
+- The form pilot week is simulated. The ambassador pay estimate assumes how results spread across ambassadors.
 
 # Part 12: How to demo it in an interview
 
@@ -263,9 +318,10 @@ The engine is the same code the dashboard uses, so the chatbot and the dashboard
 2. Open **Analytics** and say: "The bottleneck is confirmation: 62% in the last 7 days versus a 95.8% baseline."
 3. Open the **AI Analyst** and ask the bottleneck question. It finds the WhatsApp change and proposes a task. Click **Confirm**.
 4. Open **Tasks** and show the new AI task.
-5. Open **Experiments** and say: "Referrals hit their scale rule; paid ads hit their stop rule."
-6. Switch to **2025** and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals."
-7. Afterwards, click **Reset demo** under Data & settings.
+5. Open **Experiments** and say: "Referrals hit their scale rule; paid ads hit their stop rule; the short sign-up form hit its scale rule."
+6. Open **Sign-up form (prototype)** and show the old form versus the 2-step one-tap form. Then open **Corridor Ambassadors** and type 30 into the pay calculator.
+7. Switch to **2025** and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals. And here's the root cause of the miss."
+8. Afterwards, click **Reset demo** under Data & settings.
 
 **Links**
 

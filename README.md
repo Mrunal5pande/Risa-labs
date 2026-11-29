@@ -17,13 +17,16 @@ CampusFest 2025 delivered **2,050 verified unique attendees** against a goal of 
 - **Expensive channels:** paid social and creator partners took **55% of spend** for **27% of campaign-attributed attendees**, at ₹274–₹337 per attendee.
 - **Cheap channels:** referrals, college partnerships and organic search cost ₹69–₹81.
 - **Weaker turnout:** the expensive channels' registrants showed up at half the rate (50% vs 75–86%).
+- **Root cause, quantified (§3.1):** paid and creator sign-ups showing up at 50% instead of 80% cost **306 attendees**, which is twice the 150 gap on its own. Early registrants fading without re-confirmation cost 119, sign-up form abandonment about 96, and gate rejections 60.
 
-The plan for **CampusFest Mumbai 2027** keeps the ₹3.0L budget and moves money into peer-trust channels, plus a "Show-up Engine" that protects attendance across all channels:
+The plan for **CampusFest Mumbai 2027** keeps the ₹3.0L budget and moves money into peer-trust channels, plus a "Sign-up & Show-up Engine" that protects sign-ups and attendance across all channels:
 - **Base case:** **2,650** verified attendees (+29% on 2025).
 - **Stretch:** **3,600** (+76%), with an extra ₹1.1L released at week 6 only if pre-registered thresholds are met.
 
 The **Growth Command Centre** is the product the team would run the campaign from:
-- Analytics computed live from a daily fact table.
+- Analytics computed live from a daily fact table, including the sign-up form funnel (half of 2025's form starts were abandoned).
+- A working **sign-up form prototype** (old 9-field form vs a short form with one-tap Google/WhatsApp sign-in and a progress bar) that feeds a live A/B test (experiment X6) without storing any personal data.
+- **Slab-based ambassador pay** (₹30 / ₹40 / ₹55 per verified attendee), with a payout calculator on the campaign page.
 - Campaign, task and experiment management with persistent edits.
 - An AI analyst that answers only from tool calls on the same metric engine, finds causes, and proposes actions that a human confirms. Each confirmed action is then written to the database and verified.
 
@@ -56,8 +59,8 @@ Challenge B has one clean insight: all 24 confirmed partnerships came from warm,
 |---|---|---:|---:|---:|---:|---|
 | 1 | B3 Squad Referrals: the reward unlocks only when friends are admitted | ₹45,000 | 565 | ₹80 | 68 | Test for 2 weeks, then double down |
 | 2 | B1 College Partner Network: council contingents with a named captain | ₹80,000 | 825 | ₹97 | 63 | Double down |
-| 3 | B4 Corridor Ambassadors: paid per verified attendee | ₹50,000 | 480 | ₹104 | 44 | Limited |
-| 4 | B2 Show-up Engine: confirm, re-confirm, waitlist release, timed slots | ₹35,000 | 167 | ₹210 | 28 | Fund fully (enabler) |
+| 3 | B4 Corridor Ambassadors: slab pay per verified attendee (₹30 / ₹40 / ₹55, see §3.2) | ₹50,000 | 480 | ₹104 | 44 | Limited |
+| 4 | B2 Sign-up & Show-up Engine: short one-tap sign-up form (§3.3), confirm, re-confirm, waitlist release, timed slots | ₹35,000 | 167 | ₹210 | 28 | Fund fully (enabler) |
 | 5 | B5 Paid social, retargeting only | ₹40,000 | 252 | ₹159 | 26 | Limited, gated by cost per attendee |
 
 Always-on: organic search (₹15k, 221 attendees) and community groups (₹15k, 169). Walk-ins: 150. Reserve: ₹20k.
@@ -70,6 +73,60 @@ Always-on: organic search (₹15k, 221 attendees) and community groups (₹15k, 
 **Opportunity cost:** every ₹10k moved from 2025-style paid prospecting to referrals buys about +89 attendees (36 → 125).
 
 **Slide 3: how we'll know.** Each bet has one primary KPI, a leading indicator, scale and stop thresholds, a minimum sample, and a review cadence. All of these are stored in the `experiments` table and evaluated live (see §11).
+
+### 3.1 Root-cause analysis: why 2025 missed its goal
+
+2025 finished at 2,050 verified attendees against a 2,200 goal, a gap of 150. Each cause below is measured against the best comparable group in the person-level records. The same query runs in the app: the 2025 Overview card and the analyst's `root_cause_2025` tool.
+
+| Cause | Evidence | Attendees lost | Closes the gap alone? | Fixed by |
+|---|---|---:|---|---|
+| Paid social and creator sign-ups did not show up | 1,030 registrations at a 50.0% show rate vs 79.7% for all other channels | **306** | Yes | B5 retargeting only, cut macro creators, money moved to B1/B3 |
+| Early registrants faded | 1,410 people who registered 4–9 weeks out showed up at 64.3% vs 72.8% for the last 4 weeks | **119** | No | B2 confirm within 72h, re-confirm 7 days out |
+| Sign-up form abandonment | 5,548 starts, 2,800 finished (50.5%); 2,748 gave up | **~96** (estimate: +5 pts, half incremental) | No | B2 short sign-up form (X6) |
+| Rejected at the gate | 60 registered people had only denied or pending scans and were never admitted | **60** | No | B2 timed slots and pre-verified passes |
+
+The registered no-shows by final status were 575 confirmed but absent, 183 cancelled, 88 waitlisted and never released, and 29 never confirmed. The causes overlap (many early registrants came from paid channels), so the losses don't add up. The conclusion holds either way: the miss came from **who we paid to sign up and what happened after they signed up**, not from reach. That is why the plan moves money to high-show channels and funds the Sign-up & Show-up Engine in full.
+
+**In-flight root cause (Mumbai, simulated):** on 24 Jan 2027 the 7-day confirmation rate fell from 94.6% to 62.2% across every channel at once. That points to a shared step, not a channel. The daily trend dates the break to 18 Jan, and the Show-up Engine notes show that the WhatsApp template changed and the email fallback was disabled on 17 Jan. Fixing it is worth +374 projected attendees (2,189 → 2,563). The analyst finds this chain on its own (§19).
+
+### 3.2 B4: slab-based ambassador pay
+
+Ambassadors are paid only for **verified attendees** (a check-in, not a sign-up), each person counted once, on **marginal slabs**. Each slab's rate applies only to the attendees inside it, like income-tax slabs, so there is no cliff where one extra attendee re-prices everything before it. That removes the incentive to pad numbers near a threshold.
+
+| Verified attendees per ambassador | Pay each |
+|---|---:|
+| 1–10 | ₹30 |
+| 11–25 | ₹40 |
+| 26 and above | ₹55 |
+| Cap per ambassador | ₹2,500 |
+
+**Examples:** 10 attendees earn ₹300, 15 earn ₹500, 25 earn ₹900, 30 earn ₹1,175 (10×30 + 15×40 + 5×55) and 50 earn ₹2,275.
+
+**Why these numbers:**
+- The plan has 40 ambassadors bringing 480 attendees, an average of 12. A first threshold of 50 would never be reached, so the slabs sit at 10 and 25.
+- 2025 has no per-ambassador data, so output is assumed to be lognormal, with the top 20% bringing about 47% [Assumption]. On that spread, slabs cost **₹16,870 against ₹19,200** for a flat ₹40: cheaper in total, while the best ambassadors earn more (17 pass the ₹40 slab and 4 reach ₹55).
+- Even the top rate (₹55) is far below the plan's blended ₹113 per attendee, so paying more for more attendees is always worth it. The rest of the ₹50k covers kits, training and travel.
+- **Not counted in the base case:** if ambassadors within 5 of the next slab push 20% harder, that adds about +27 attendees for ₹1,005 more [Assumption].
+
+**Test:** experiment X4 tracks pace vs plan, with "ambassadors past the 10-attendee slab" as the leading indicator. If few cross the first slab, lower it to 6. The campaign page has a payout calculator, and the analyst's `ambassador_payout` tool answers payout questions exactly.
+
+### 3.3 B2: fixing the sign-up form
+
+**The leak:** in 2025, 2,748 of 5,548 people who started registering gave up (50.5% finished). That is the largest single leak before the event. The Mumbai simulation shows the same pattern: 52.0%, with 1,589 abandoned.
+
+**The fix:** a two-step form with a progress indicator ("1. Sign in → 2. About you → 3. Done"):
+- one-tap **Continue with Google** or **Continue with WhatsApp**, or name and mobile number;
+- then college (type-ahead) and year (tap a button): **4 fields instead of 9**;
+- the confirmation screen asks for the WhatsApp "YES" and shows the referral link, connecting the form to B2 confirmation and B3 referrals.
+
+**Prototype:** "Sign-up form (prototype)" in the app, or `#/register`. It randomly shows A (the old 9-field form) or B (the short form). You can force one with `?v=A` / `?v=B`, or use the switch in the banner. **Nothing typed is stored.** Only anonymous steps (view, start, step 2, complete) and the sign-in method are written to `form_events`.
+
+**Experiment X6:**
+- **Hypothesis and rules:** the short form lifts completion by at least 5 points. Scale if the lift is ≥ +5 pts, stop if it is below 0, with at least 200 starts per variant.
+- **Pilot result (simulated, 18–24 Jan 2027):** A 152 / 300 = 50.7% vs B 205 / 310 = 66.1%, **+15.5 pts**. 156 of the 205 B completions used one-tap sign-in.
+- **Verdict:** scale. Rolling B out to the remaining sign-ups adds about **+194 registrations and +107 projected attendees**, assuming half of the extra completions are new people [Assumption].
+
+**Upside on the full plan, not counted in the base case:** completion of 55% / 60% / 65% would add about +112 / +236 / +361 attendees. It stays out of the base until X6 is confirmed with real traffic.
 
 ## 4. Research and market assumptions
 
@@ -172,16 +229,17 @@ All metrics live in one file, [`src/lib/metrics.ts`](src/lib/metrics.ts), which 
 |---|---|---|---|---|---|
 | B3 Referrals | Cost per registration | ≤ ₹55 | > ₹90 | 150 regs · weekly | Invites per registrant; k-factor by day 7 |
 | B1 Colleges | Pace vs plan | ≥ 110% | < 80% | 200 regs · weekly | Councils signed per week |
-| B4 Ambassadors | Pace vs plan | ≥ 100% | < 75% | 150 regs · weekly | Registrations per ambassador per week |
+| B4 Ambassadors (slab pay) | Pace vs plan | ≥ 100% | < 75% | 150 regs · weekly | Ambassadors past the 10-attendee slab; registrations per ambassador per week |
 | B2 Show-up Engine | Confirmation rate, 7 days | ≥ 95% | < 85% | 150 regs · twice weekly | Confirmed within 72h; gap vs 10% holdout |
 | B5 Paid retargeting | Cost per projected attendee | ≤ ₹160 | > ₹220 | ₹15k spent · every 3 days | Confirmation rate of paid registrants |
+| B2 Short sign-up form (X6) | Completion lift vs old form | ≥ +5 pts | < 0 pts | 200 starts per variant · daily | One-tap share; step-2 drop-off |
 
 **Stage gates:**
 - **Week 3:** stop any bet past its stop rule with its minimum sample.
 - **Week 6:** release the ₹1.1L stretch budget only if the projection is ≥ 95% of base and referral cost per registration is ≤ ₹55.
 - **Week 9:** freeze acquisition and shift spend to confirmation.
 
-**Causality:** a 10% holdout for the Show-up Engine and a matched-college pre/post read for referrals. First-touch attribution is never treated as incremental proof.
+**Causality:** a randomised A/B split for the sign-up form (X6), a 10% holdout for the Show-up Engine, and a matched-college pre/post read for referrals. First-touch attribution is never treated as incremental proof.
 
 ## 12. Product architecture
 
@@ -197,7 +255,10 @@ React SPA (Vite, GitHub Pages)  ──reads/writes (RLS)──▶  Supabase Post
 
 **Pages:**
 - **Overview:** North Star, gap, pace, budget, alerts, funnel, scoreboard, confirmation health, tasks.
-- **Growth analytics:** filters for campaign, channel, status and start date; a stacked trend for 5 metrics; a sortable comparison table; budget vs outcome; and a forecast with the what-if.
+- **Growth analytics:** filters for campaign, channel, status and start date; a stacked trend for 5 metrics; a sortable comparison table (including form completion); the sign-up form funnel and A/B test; budget vs outcome; and a forecast with two what-ifs (confirmation recovery, short form rollout).
+- **Sign-up form (prototype):** the public-facing registration page, variants A and B, recording anonymous steps for X6.
+- **Campaign detail (ambassadors):** slab table, payout calculator and the slab-vs-flat estimate at the current projection.
+- **Overview for 2025:** a root-cause card that ranks the causes of the 150 shortfall.
 - **Campaigns:** list, create, edit and delete with validation; inline status changes; a detail view with "log results", notes and change history.
 - **Tasks:** All / Mine / Overdue / Next 7 days / Completed views, dependencies, and AI-created tasks labelled as such.
 - **Experiments:** live verdict gauges and decision recording.
@@ -234,6 +295,7 @@ Lovable was available but not used: I wanted exact control over the calculations
 - `experiments`: metric, direction, thresholds, minimum sample.
 - `ai_actions`: proposed, executed, rejected or failed, with the verification result.
 - `activity_log`: written by triggers on every campaign and task change.
+- `form_events`: anonymous sign-up form steps (session id, variant A/B, step, sign-in method, time, origin `simulated` or `prototype`). There are **no personal fields**. Public inserts are forced by a trigger to origin `prototype`, the server clock and MUM27. `seed_form_events` holds the simulated pilot.
 
 **Safeguards:**
 - A `protect_historical` trigger rejects any write to the CF25 edition.
@@ -242,8 +304,9 @@ Lovable was available but not used: I wanted exact control over the calculations
 
 ## 15. AI implementation
 
-**What the model can and cannot do.** The model **never computes numbers**. It calls 11 tools:
+**What the model can and cannot do.** The model **never computes numbers**. It calls 14 tools:
 - `get_overview`, `get_campaigns`, `get_trend`, `get_campaign_record`, `list_tasks`, `evaluate_experiments`, `run_scenario`, `solve_budget_for_target`, `compare_to_2025`
+- `get_form_funnel` (sign-up funnel and A/B arms), `ambassador_payout` (slab calculator), `root_cause_2025` (a deterministic, person-level root-cause query)
 - `query_data`: one SELECT against an allow-listed set of tables, run by a database role that has only SELECT rights.
 - `propose_action`
 
@@ -307,6 +370,9 @@ npm run dev       # http://localhost:5173 (uses the hosted Supabase project by d
 - Filters change results (referrals only: 275 attendees, ₹19,000).
 - Curve endpoints.
 - The Mumbai alert for the confirmation drop fires.
+- Ambassador slabs are marginal (11 attendees pay ₹340, not ₹440), capped, and cost ₹16,870 vs ₹19,200 flat at plan volume.
+- The 2025 form funnel reconciles (24,645 sessions, 5,548 starts, 2,800 registrations, 2,748 abandoned).
+- The form A/B test counts each session once per step, respects the as-of date, projects a rollout, and never changes the base projection (still 2,189).
 
 **Database:**
 - All 16 fact columns reconciled against Python after loading.
@@ -331,6 +397,10 @@ npm run dev       # http://localhost:5173 (uses the hosted Supabase project by d
 | "How many attended both days in 2025, and did nurture emails improve attendance?" | 725 (SQL on `h_checkins`). Nurture recipients attended at 69.0% vs 68.7%: called it a correlation and suggested a holdout to test causality |
 | "How much extra budget to reach 3,600, and where?" | Ran the deterministic solver twice: ₹2,05,000 as things stand, or ₹1,40,000 if the confirmation flow is fixed first (+374), mostly into referrals, organic and colleges. Treated the plan's ₹4.1L as a reference, not the answer |
 
+**New features, live (29 Nov 2026):**
+- "Is the short sign-up form working, and what is it worth if we roll it out? And how much would an ambassador with 30 verified attendees earn?" The analyst called `get_form_funnel` and `ambassador_payout` and answered: 50.7% vs 66.1% (+15.5 pts), +194 registrations and +107 attendees on rollout, and ₹1,175 (10×₹30 + 15×₹40 + 5×₹55).
+- "Why did CampusFest 2025 miss its attendee goal?" The first version improvised SQL and got loose numbers (129 instead of 306; it counted 80 gate rejections, including people later admitted). I replaced that path with the deterministic `root_cause_2025` tool. Now it answers 306 / 119 / 96 / 60, flags the paid-channel cause as closing the gap alone, and notes that causes overlap.
+
 **Failures found and fixed during testing:**
 1. The larger model timed out the function, so I switched to the faster model with a time budget.
 2. The model claimed "I have prepared a task proposal" without calling the tool, so I added the server-side guard.
@@ -348,6 +418,9 @@ npm run dev       # http://localhost:5173 (uses the hosted Supabase project by d
 - **No person-level 2027 data:** the 2027 simulation is campaign-day aggregates, so person-level questions are answerable for 2025 only.
 - **AI dependency:** answers depend on Gemini availability. When the model is unavailable, the analyst says so and the dashboard keeps working.
 - **No ticketing integration:** there is no live ticketing or WhatsApp integration. Results are logged in the app.
+- **One-tap sign-in is simulated in the prototype:** production would use Google Identity Services and a WhatsApp one-tap verification provider. The prototype creates no registration.
+- **Form pilot data:** the 18–24 Jan pilot sessions are simulated. Live prototype sessions are real but anonymous, and anyone can add them (no rate limit), so a production version would add bot protection. Reset demo clears them.
+- **Ambassador spread is assumed:** 2025 has no per-ambassador results, so the slab cost estimate uses an assumed lognormal spread.
 
 ## 21. Real vs simulated data
 
@@ -357,4 +430,7 @@ npm run dev       # http://localhost:5173 (uses the hosted Supabase project by d
 | Market facts on slide 1 | **External research**, cited |
 | Channel economics for Mumbai | **Calculated** from 2025 plus labelled **assumptions** |
 | Mumbai 2027 daily results to 24 Jan 2027, tasks, experiments | **Simulated** (`origin = simulated`) |
+| Sign-up form pilot, 18–24 Jan 2027 (`form_events`, origin `simulated`) | **Simulated** |
+| Sessions on the form prototype (`form_events`, origin `prototype`) | **Observed**, anonymous, real visitors |
+| Ambassador output spread (slab cost estimate) | **Assumption** |
 | Anything you create in the app | `origin = user` or `ai` |

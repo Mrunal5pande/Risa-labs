@@ -355,7 +355,7 @@ export function evaluateExperiment(exp: Experiment, s: Snapshot): ExperimentEval
   const worse = exp.direction === 'higher' ? value < exp.stop_threshold : value > exp.stop_threshold
   const verdict = better ? 'scale' : worse ? 'stop' : 'hold'
   const cmp = exp.direction === 'higher' ? ['≥', '<'] : ['≤', '>']
-  const fmt = (x: number) => exp.metric === 'form_completion_lift' ? `${x >= 0 ? '+' : ''}${Math.round(x * 1000) / 10} pts` : String(x)
+  const fmt = (x: number) => exp.metric === 'form_completion_lift' ? (x === 0 ? '0 pts' : `${x > 0 ? '+' : ''}${Math.round(x * 1000) / 10} pts`) : String(x)
   return { exp, value, sample, verdict, explanation: `Scale if ${cmp[0]} ${fmt(exp.scale_threshold)}, stop if ${cmp[1]} ${fmt(exp.stop_threshold)}.` }
 }
 function sumWindowRegs(s: Snapshot) { return s.campaigns.reduce((a, m) => a + m.totals.new_regs, 0) }

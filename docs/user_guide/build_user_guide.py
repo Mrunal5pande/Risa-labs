@@ -38,7 +38,8 @@ S.append(f"""<h1>1. Getting started</h1>
 <tr><td>Tasks</td><td>Track who is doing what, by when</td></tr>
 <tr><td>Experiments</td><td>See whether each bet has hit its “scale” or “stop” rule, and record decisions</td></tr>
 <tr><td>AI Growth Analyst</td><td>Ask questions in plain English and turn answers into tasks</td></tr>
-<tr><td>Data &amp; settings</td><td>Check data sources, definitions and assumptions, and reset the demo</td></tr></table>""")
+<tr><td>Data &amp; settings</td><td>Check data sources, definitions and assumptions, and reset the demo</td></tr>
+<tr><td>Sign-up form (prototype)</td><td>See the registration page students use, and test the old form against the new short one</td></tr></table>""")
 
 S.append(f"""<h1>2. Overview: “are we on track?”</h1>
 <p>The Overview answers the six questions a manager asks first: where we stand, whether we are on track, what is working, what is not, what needs attention, and what to do next.</p>
@@ -52,7 +53,7 @@ S.append(f"""<h1>2. Overview: “are we on track?”</h1>
 {note('Registrations are on plan (100%), yet the North Star is only 83% of goal. That gap is the main story in the demo: people are signing up but not confirming.')}
 <h2>Needs attention</h2>
 <div class="two">{img('04_alerts', 'Alerts, most serious first.', 'half')}
-<div><p>Red icons are critical and amber icons are warnings. Each alert is generated automatically from fixed rules: projection below goal, a sudden drop in confirmations, a campaign much more expensive than the others, high opt-outs, or overspending.</p>
+<div><p>Red icons are critical, amber icons are warnings and blue icons are good news to act on. Each alert comes from fixed rules: projection below goal, a sudden drop in confirmations, a campaign much more expensive than the others, high opt-outs, overspending, too many people abandoning the sign-up form, or a test that has hit its scale rule.</p>
 {steps('Read the red alerts first.', 'Click <b>Open campaign →</b> to jump to the campaign involved.', 'Click <b>Diagnose with the analyst</b> to have the AI explain the cause.')}</div></div>
 <h2>Funnel, scoreboard and confirmation health</h2>
 <div class="two">{img('05_funnel', 'The funnel. The red bar marks the biggest bottleneck.', 'half')}
@@ -79,10 +80,15 @@ S.append(f"""<h1>3. Growth analytics: digging deeper</h1>
 <tr><td>Pace</td><td>Registrations versus where the plan says we should be today. Red if below 80%</td></tr>
 <tr><td>Projected</td><td>Attendees we expect from this campaign by the festival</td></tr>
 <tr><td>Cost / attendee</td><td>What each expected attendee has cost so far, with the 2025 figure underneath</td></tr>
+<tr><td>Form done</td><td>Share of people who started the sign-up form and finished it. Red if below 50%</td></tr>
 <tr><td>Opt-out</td><td>Share of people who asked not to be contacted again</td></tr></table>
+<h2>Sign-up form card</h2>
+{img('29_signup_card', 'Where people drop out of the sign-up form (left), and the A/B test of the old form against the short form (right).')}
+<p>The left side follows people from landing on the registration page, to starting the form, to finishing it. The red bar shows the leak: only 52% of people who start registering finish. The right side compares the two versions of the form in experiment X6. The short form finishes <b>66.1%</b> against <b>50.7%</b>, which is <b>15.5 points better</b>. The line underneath shows what rolling it out to everyone is worth: about <b>107 more attendees</b>.</p>
+{tip('Click <b>Open the form prototype</b> to see both versions of the form yourself. See section 8.')}
 <h2>Forecast</h2>
 <div class="two">{img('11_forecast', 'Projected attendees now, and if confirmations recover.', 'half')}
-<div><p>The left bar is today's projection. The right bar shows what happens if the confirmation problem is fixed for the remaining registrations. The dashed lines mark the base (2,650) and stretch (3,600) targets. In the demo, fixing confirmations is worth about <b>374 attendees</b>, more than any budget change.</p></div></div>""")
+<div><p>The first bar is today's projection. The second shows what happens if the confirmation problem is fixed for the remaining registrations (about <b>+374</b>). The third adds rolling out the short sign-up form (about <b>+107</b> more). The dashed lines mark the base (2,650) and stretch (3,600) targets. Both fixes are worth more than any budget change.</p></div></div>""")
 
 S.append(f"""<h1>4. Campaigns: managing the work</h1>
 {img('12_campaigns', 'The campaign list. B1–B5 tags link campaigns to the five strategic bets.')}
@@ -102,7 +108,12 @@ S.append(f"""<h1>4. Campaigns: managing the work</h1>
 {img('15_log_results', 'Log results: add one day of real outcomes.')}
 {steps('Click <b>Log results</b> on a campaign.', 'Pick the date and type in that day’s spend, impressions, clicks, people, registrations, confirmations and opt-outs.',
        'Click <b>Save results</b>. The Overview and Analytics pages recalculate with your numbers.')}
-{tip('Logging the same day again replaces your earlier entry for that day, so you can correct mistakes. Your entries are kept separate from the simulated data.')}""")
+{tip('Logging the same day again replaces your earlier entry for that day, so you can correct mistakes. Your entries are kept separate from the simulated data.')}
+<h2>Ambassador pay slabs (Corridor Ambassadors only)</h2>
+{img('30_slabs', 'On the Corridor Ambassadors page: the pay slabs, a calculator for one ambassador, and the total for the campaign.')}
+<p>Ambassadors are paid only for people who actually attend, and earn more per person as they bring more: <b>₹30</b> each for the first 10, <b>₹40</b> for the 11th to 25th, <b>₹55</b> from the 26th, up to <b>₹2,500</b>. Each rate applies only inside its slab, like income-tax slabs, so 11 people earn 10 × ₹30 + 1 × ₹40 = ₹340.</p>
+{steps('Open <b>Campaigns → Corridor Ambassadors</b> and scroll to <b>Ambassador pay slabs</b>.', 'Type a number in <b>One ambassador brings</b> to see their pay, the breakdown, what a flat ₹40 would pay, and how many more people they need for the next slab.', 'Read the right side: what the whole campaign pays at its current projection with slabs, against a flat ₹40.')}
+{note('The campaign total assumes how results spread across 40 ambassadors (a few bring many people, most bring a few), because 2025 did not record results per ambassador.')}""")
 
 S.append(f"""<h1>5. Tasks: who does what, by when</h1>
 {img('16_tasks', 'The task list. Urgent and overdue items stand out.')}
@@ -125,7 +136,11 @@ S.append(f"""<h1>6. Experiments: scale, change or stop</h1>
 <tr><td><span class="pill">Not enough data</span></td><td>The minimum sample has not been reached yet, so no verdict is given</td></tr></table>
 {img('19_decision', 'Record decision: choose the outcome and write a short reason.')}
 {steps('Click <b>Record decision</b> on a card.', 'Choose Keep running, Scale, Change approach or Stop.', 'Write a one-line reason (required, so decisions are auditable), then <b>Save decision</b>.')}
-{tip('Click the pencil on a card to adjust thresholds, or use <b>New experiment</b> to add your own. The verdict recalculates as soon as you save.')}""")
+{tip('Click the pencil on a card to adjust thresholds, or use <b>New experiment</b> to add your own. The verdict recalculates as soon as you save.')}
+<h2>The sign-up form test (X6)</h2>
+<div class="two">{img('31_x6', 'X6 compares the short form with the old one. It needs 200 starts on each version before it gives a verdict.', 'half')}
+<div><p>X6 is a true A/B test: visitors are randomly shown the old or the new form. The value is the difference in completion between the two. <b>+5 points or more</b> means scale (roll the short form out to everyone). <b>Below 0</b> means stop. With 300 starts on each version, it shows <span class="pill g">Scale</span> at +15.5 points.</p>
+<p>Every visit to the prototype page (section 8) adds to this test, so the numbers can move while you watch.</p></div></div>""")
 
 S.append(f"""<h1>7. AI Growth Analyst: ask in plain English</h1>
 {img('20_analyst_empty', 'The analyst page. Suggested questions are on the right.')}
@@ -145,11 +160,26 @@ S.append(f"""<h1>7. AI Growth Analyst: ask in plain English</h1>
 <tr><td>Which campaign has the worst acquisition economics? Should we stop it?</td><td>Cost comparison and a stop/keep recommendation</td></tr>
 <tr><td>How much additional budget would we need to reach the stretch target?</td><td>A calculated amount, with and without fixing confirmations, split by campaign</td></tr>
 <tr><td>Which experiments have hit a scale or stop threshold?</td><td>Each experiment's verdict and value</td></tr>
+<tr><td>Is the short sign-up form working, and what is it worth if we roll it out?</td><td>Both versions' completion rates, the +15.5-point lift and about +107 attendees</td></tr>
+<tr><td>How much would an ambassador with 30 verified attendees earn?</td><td>₹1,175, with the slab breakdown 10×₹30 + 15×₹40 + 5×₹55</td></tr>
 <tr><td>Which college sent the most registrations?</td><td>An honest “we don't record that”, plus how to start collecting it</td></tr>
+<tr><td>(on 2025) Why did CampusFest 2025 miss its attendee goal?</td><td>The four root causes, ranked by attendees lost</td></tr>
 <tr><td>(on 2025) How many people attended both days?</td><td>725, from a query on the person-level data</td></tr></table>
 {note('The analyst works on whichever edition and date are selected in the top bar. Switch to 2025 to ask about the historical data. Use <b>New conversation</b> to start fresh.')}""")
 
-S.append(f"""<h1>8. Data &amp; settings</h1>
+S.append(f"""<h1>8. The sign-up form prototype</h1>
+<p>This is the page a student would use to register. Half of 2025's form starts were abandoned, so we built a shorter version and test it against the old one. Open it from <b>Sign-up form (prototype)</b> in the menu, or <b>Open the form prototype</b> on the Analytics page.</p>
+{note('Nothing you type here is saved. The page only records anonymous steps (opened, started, finished) and how you signed in, to feed experiment X6. Use the switch in the dark banner to change between the two versions.')}
+<h2>Version A: the old form</h2>
+{img('32_form_a', 'The old form: nine mandatory fields on one page, plus a terms checkbox.')}
+<h2>Version B: the short form</h2>
+{img('33_form_b1', 'Step 1: a progress bar, one-tap Google or WhatsApp sign-in, or just name and mobile number.')}
+{steps('Tap <b>Continue with Google</b> or <b>Continue with WhatsApp</b> to skip typing, or enter your name and a 10-digit mobile number and press <b>Continue</b>.', 'Step 2: start typing your college (suggestions appear) and tap your year.', 'Press <b>Register free</b>. The confirmation screen asks you to reply YES on WhatsApp and gives you a referral link.')}
+{img('34_form_b2', 'Step 2: two quick questions. The progress bar shows you are almost done.')}
+{img('35_form_b3', 'Done: the confirmation step and the “bring 3 friends” referral link connect the form to the other bets.')}
+{tip('Add <b>?v=A</b> or <b>?v=B</b> to the page address to force a version, for example <b>#/register?v=B</b>. In the prototype the one-tap buttons show what would happen; a real launch would plug in Google sign-in and a WhatsApp verification service.')}""")
+
+S.append(f"""<h1>9. Data &amp; settings</h1>
 {img('24_data', 'Data sources, cleaning steps, metric definitions, assumptions and recent activity.')}
 <p>Use this page to answer “where does this number come from?”. It lists every table with its row count, the seven cleaning steps applied to the 2025 data, the exact definition of every metric, the six assumptions that are not facts, and a live log of changes.</p>
 <h2>Resetting the demo</h2>
@@ -157,14 +187,17 @@ S.append(f"""<h1>8. Data &amp; settings</h1>
 {steps('Click <b>Reset demo</b> (top right).', 'Read the warning: it removes everything you created for Mumbai 2027 and restores the original simulated data.', 'Click <b>Reset demo</b> again to confirm. The 2025 data is never affected.')}
 {tip('Reset after every demo, so the next person starts from the same clean state.')}""")
 
-S.append(f"""<h1>9. Looking back at 2025, and time travel</h1>
+S.append(f"""<h1>10. Looking back at 2025, and time travel</h1>
 {img('26_historical', '2025 · historical: the final, observed result of 2,050 verified attendees against a goal of 2,200.')}
+<h2>Why 2025 missed: the root-cause card</h2>
+{img('36_rca', 'At the bottom of the 2025 Overview: each cause of the 150 shortfall, measured in attendees lost.')}
+<p>Each bar compares a group with the best comparable group in the person-level records. For example, paid-ad and influencer sign-ups showed up at 50% while everyone else showed up at 80%. That alone cost <b>306 attendees</b>, twice the gap. Each line also names the bet that fixes it. The causes overlap, so the numbers don't add up to a total.</p>
 {steps('Click <b>2025 · historical</b> in the top bar.', 'The date defaults to 20 April 2025 (after the festival), so you see final results.',
        'Change the <b>As of</b> date to an earlier day, for example 1 March 2025.')}
 {img('27_replay', 'Replaying 1 March 2025: the launch goal of 1,800 applies and no attendance is shown yet.')}
 {note('In the replay you can already see Creator Partners flagged as expensive on 1 March, weeks before the festival. That is exactly the early warning the dashboard is designed to give.')}""")
 
-S.append(f"""<h1>10. On a phone, and quick answers</h1>
+S.append(f"""<h1>11. On a phone, and quick answers</h1>
 <div class="two">{img('28_mobile', 'The Overview on a phone. Tap ☰ to open the menu.', 'phone')}
 <div><h2>Quick recipes</h2>
 <table><tr><th style="width:44%">I want to…</th><th>Go to</th></tr>
@@ -176,6 +209,9 @@ S.append(f"""<h1>10. On a phone, and quick answers</h1>
 <tr><td>Assign work</td><td>Tasks → New task</td></tr>
 <tr><td>Decide on a bet</td><td>Experiments → Record decision</td></tr>
 <tr><td>Get an explanation</td><td>AI Growth Analyst</td></tr>
+<tr><td>Check the sign-up form</td><td>Analytics → Sign-up form card</td></tr>
+<tr><td>Work out ambassador pay</td><td>Corridor Ambassadors → pay calculator</td></tr>
+<tr><td>See why 2025 missed</td><td>2025 · Overview → root-cause card</td></tr>
 <tr><td>Start over</td><td>Data &amp; settings → Reset demo</td></tr></table></div></div>
 <h2>Troubleshooting</h2>
 <table><tr><th style="width:36%">If you see…</th><th>Do this</th></tr>

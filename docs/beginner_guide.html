@@ -185,7 +185,48 @@ a { color: #3a37b5; text-decoration: none; }
 <li>People who downloaded the brochure showed up more (75% vs 62%), so that's an early warning signal.</li>
 <li>Nurture emails made no difference to attendance (69.1% vs 68.7%).</li>
 <li>88 people were left on a waitlist and never let in, and 575 confirmed people didn't come. That's lost attendance we can win back.</li>
+<li><strong>Half the sign-up forms were abandoned.</strong> 5,548 people started registering, but only 2,800 finished (50.5%).</li>
 </ul>
+<h2>Root-cause analysis: why did 2025 fall 150 short of its goal?</h2>
+<p>A root-cause analysis (RCA) asks <em>why</em> a result happened, not just <em>what</em> happened. For each possible cause, we asked: "if this group had done as well as a comparable group, how many more people would have come?"</p>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>What the data shows</th>
+<th style="text-align: right;">Attendees lost</th>
+<th>Enough on its own to close the gap of 150?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paid ads and influencer sign-ups didn't show up</td>
+<td>1,030 sign-ups came at 50%, everyone else at 80%</td>
+<td style="text-align: right;"><strong>306</strong></td>
+<td><strong>Yes, twice over</strong></td>
+</tr>
+<tr>
+<td>Early sign-ups forgot</td>
+<td>People who signed up 4–9 weeks early came at 64%, late sign-ups at 73%</td>
+<td style="text-align: right;"><strong>119</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td>People gave up on the form</td>
+<td>2,748 of 5,548 abandoned it</td>
+<td style="text-align: right;"><strong>~96</strong> (if 5 points more finished)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Turned away at the gate</td>
+<td>60 registered people were denied or unverified and never got in</td>
+<td style="text-align: right;"><strong>60</strong></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In plain words:</strong> the festival didn't fail because too few people heard about it. It failed because money went to channels whose sign-ups didn't come, and nobody reminded early sign-ups to come. (These causes overlap, so you can't simply add the numbers up.)</p>
+<p>The app shows this as a card on the 2025 Overview, and the AI can explain it.</p>
 <h1>Part 5: The city, Mumbai</h1>
 <p>We chose Mumbai and backed it with researched facts:</p>
 <ul>
@@ -240,13 +281,13 @@ a { color: #3a37b5; text-decoration: none; }
 <tr>
 <td style="text-align: right;">3</td>
 <td><strong>Corridor Ambassadors</strong></td>
-<td>Student ambassadors along two train routes, paid per person who actually attends</td>
+<td>Student ambassadors along two train routes, paid per person who actually attends, using <strong>pay slabs</strong> (see below)</td>
 <td>Limited budget</td>
 </tr>
 <tr>
 <td style="text-align: right;">4</td>
-<td><strong>Show-up Engine</strong></td>
-<td>Confirm sign-ups quickly, remind them a week before, release the waitlist, give time slots</td>
+<td><strong>Sign-up &amp; Show-up Engine</strong></td>
+<td>A <strong>short one-tap sign-up form</strong> (see below), then confirm sign-ups quickly, remind them a week before, release the waitlist, give time slots</td>
 <td>Fund fully (it helps every channel)</td>
 </tr>
 <tr>
@@ -262,6 +303,46 @@ a { color: #3a37b5; text-decoration: none; }
 <blockquote>
 <p><strong>The headline number:</strong> every ₹10,000 moved from broad ads to referrals buys about <strong>89 extra attendees</strong>.</p>
 </blockquote>
+<h3>Pay slabs for ambassadors</h3>
+<p>Instead of a flat fee, each ambassador earns more per person as they bring more people. They are paid only for people who <strong>actually attend</strong> (checked in at the gate), never for sign-ups.</p>
+<table>
+<thead>
+<tr>
+<th>People an ambassador brings who attend</th>
+<th style="text-align: right;">Pay for each of those people</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First 10</td>
+<td style="text-align: right;">₹30</td>
+</tr>
+<tr>
+<td>11th to 25th</td>
+<td style="text-align: right;">₹40</td>
+</tr>
+<tr>
+<td>26th onwards</td>
+<td style="text-align: right;">₹55</td>
+</tr>
+<tr>
+<td>Most any one ambassador can earn</td>
+<td style="text-align: right;">₹2,500</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why the higher rate applies only above each line:</strong> this works like income-tax slabs. Someone with 11 people earns 10 × ₹30 + 1 × ₹40 = ₹340, not 11 × ₹40. If crossing a line raised the pay on <em>all</em> earlier people, the 50th person would suddenly be worth hundreds of rupees, and ambassadors would be tempted to push fake sign-ups at the last minute.</p>
+<p><strong>Why 10 and 25, not 50:</strong> we plan for 40 ambassadors bringing 480 people, about 12 each, so a first line at 50 would almost never be reached.</p>
+<p><strong>What it costs:</strong> about ₹16,900 for 480 attendees, versus ₹19,200 at a flat ₹40. The total is cheaper, and the best ambassadors earn more. (How evenly people are spread across ambassadors is an <strong>assumption</strong>, because 2025 didn't record it.) The campaign page in the app has a calculator: type a number and see the pay.</p>
+<h3>Fixing the sign-up form</h3>
+<p>In 2025, half the people who started the form gave up. The new form:</p>
+<ul>
+<li>has a <strong>progress bar</strong> ("1. Sign in → 2. About you → 3. Done") so people know it's short;</li>
+<li>offers <strong>one-tap "Continue with Google" or "Continue with WhatsApp"</strong>, so no typing of name, email or phone;</li>
+<li>asks only <strong>4 things instead of 9</strong>: name, phone, college and year.</li>
+</ul>
+<p>We built it as a working <strong>prototype</strong> inside the app (the "Sign-up form (prototype)" page). It randomly shows either the old 9-field form (A) or the new short form (B), and counts how many people start and finish each. That is called an <strong>A/B test</strong>. It never saves what you type, only anonymous counts.</p>
+<p><strong>Result of the pilot week (simulated):</strong> the old form 50.7% finished, the new form 66.1%, <strong>15.5 points better</strong>. Using it for everyone from now on would add about <strong>107 attendees</strong>. We don't count this in the 2,650 target until it's proven with real traffic.</p>
 <h2>Slide 3: How will we know it's working?</h2>
 <p>Each bet has a <strong>pre-decided rule</strong>: a number that says "scale this up" and a number that says "stop this". For example, for referrals:</p>
 <ul>
@@ -293,7 +374,7 @@ a { color: #3a37b5; text-decoration: none; }
 </tr>
 <tr>
 <td>Corridor ambassadors</td>
-<td>Registrations per ambassador</td>
+<td>Ambassadors past the 10-person slab</td>
 <td style="text-align: right;">≥ 100% of plan</td>
 <td style="text-align: right;">&lt; 75%</td>
 </tr>
@@ -302,6 +383,12 @@ a { color: #3a37b5; text-decoration: none; }
 <td>Share confirmed within 72 hours</td>
 <td style="text-align: right;">≥ 95% confirmation</td>
 <td style="text-align: right;">&lt; 85%</td>
+</tr>
+<tr>
+<td>Short sign-up form</td>
+<td>Share using one-tap sign-in</td>
+<td style="text-align: right;">≥ 5 points better than the old form</td>
+<td style="text-align: right;">Worse than the old form</td>
 </tr>
 <tr>
 <td>Paid retargeting</td>
@@ -326,7 +413,7 @@ a { color: #3a37b5; text-decoration: none; }
 <li><strong>Mumbai 2027 · live:</strong> our plan, with <strong>simulated</strong> data up to a pretend "today" of 24 Jan 2027, so you can see what running a live campaign looks like.</li>
 </ul>
 <p>There's also an <strong>"as of" date</strong> at the top. Change it to go back in time and see what the team would have seen on that day, without "knowing the future".</p>
-<p><strong>The seven pages:</strong></p>
+<p><strong>The pages:</strong></p>
 <table>
 <thead>
 <tr>
@@ -363,6 +450,10 @@ a { color: #3a37b5; text-decoration: none; }
 <td>Data &amp; settings</td>
 <td>Where each number comes from, how the data was cleaned, definitions of every metric, assumptions, a log of all changes, and a "Reset demo" button that restores the original data</td>
 </tr>
+<tr>
+<td>Sign-up form (prototype)</td>
+<td>The registration page a student would see, with the old and the new form, feeding the A/B test</td>
+</tr>
 </tbody>
 </table>
 <p><strong>What the Mumbai demo shows (on purpose).</strong> We planted realistic problems in the simulated data for the product to catch:</p>
@@ -371,10 +462,11 @@ a { color: #3a37b5; text-decoration: none; }
 <li>Ambassadors are behind plan (80%).</li>
 <li>Paid ads are expensive (₹281 per attendee).</li>
 <li>Referrals are doing great (127% of plan).</li>
+<li>Only 52% of people who start the form finish it, and the short form test is winning (+15.5 points).</li>
 </ul>
 <p>The result: registrations are exactly on plan, but projected attendees are only 2,189 vs the 2,650 goal, because people aren't confirming.</p>
 <h1>Part 8: The AI Growth Analyst (how it works)</h1>
-<p><strong>The key design choice: the AI never does maths itself.</strong> Language models can make up numbers. So the AI only <strong>asks our calculation engine</strong> for numbers through 11 "tools", for example:</p>
+<p><strong>The key design choice: the AI never does maths itself.</strong> Language models can make up numbers. So the AI only <strong>asks our calculation engine</strong> for numbers through 14 "tools", for example:</p>
 <ul>
 <li>"give me the overview"</li>
 <li>"give me each campaign's results"</li>
@@ -382,6 +474,9 @@ a { color: #3a37b5; text-decoration: none; }
 <li>"read this campaign's notes"</li>
 <li>"calculate how much budget reaches 3,600"</li>
 <li>"run a safe database query"</li>
+<li>"how is the sign-up form test doing?"</li>
+<li>"what would an ambassador with 30 attendees earn?"</li>
+<li>"why did 2025 miss its goal?" (a fixed root-cause calculation)</li>
 <li>"propose an action"</li>
 </ul>
 <p>The engine is the same code the dashboard uses, so the chatbot and the dashboard always agree.</p>
@@ -455,7 +550,7 @@ a { color: #3a37b5; text-decoration: none; }
 <h1>Part 10: What was tested</h1>
 <ul>
 <li><strong>The 2025 numbers match the original Excel exactly</strong>: 2,050 attendees, ₹2,74,000 spend, 2,800 registrations.</li>
-<li><strong>8 automatic tests</strong> run on every code change. They check the key numbers, that filters change results, and that no "future" data leaks into past dates.</li>
+<li><strong>11 automatic tests</strong> run on every code change. They check the key numbers, that filters change results, that no "future" data leaks into past dates, that the pay slabs calculate correctly, and that the form test counts each visitor once.</li>
 <li><strong>The full AI workflow</strong> was tested on the live site and verified in the database.</li>
 </ul>
 <table>
@@ -482,6 +577,14 @@ a { color: #3a37b5; text-decoration: none; }
 <td>"How many attended both days, and did emails help?"</td>
 <td>725 people; emails showed 69.0% vs 68.7%, called a correlation, not proof</td>
 </tr>
+<tr>
+<td>"Is the short form working? What would an ambassador with 30 attendees earn?"</td>
+<td>66.1% vs 50.7% (+15.5 points), worth about 107 attendees; ₹1,175 (10×₹30 + 15×₹40 + 5×₹55)</td>
+</tr>
+<tr>
+<td>"Why did 2025 miss its goal?"</td>
+<td>Ranked the four root causes (306, 119, 96, 60 attendees) and said the paid-ad cause alone explains the gap</td>
+</tr>
 </tbody>
 </table>
 <h1>Part 11: Honest limitations (say these in an interview)</h1>
@@ -491,6 +594,8 @@ a { color: #3a37b5; text-decoration: none; }
 <li>"Which campaign gets credit" is based on first contact. That shows association, not proof that the campaign <em>caused</em> the visit.</li>
 <li>Anyone with the link can edit the Mumbai data, which is why there's a Reset button.</li>
 <li>The AI depends on Gemini being available.</li>
+<li>The one-tap Google and WhatsApp buttons are simulated in the prototype; a real launch would plug in Google sign-in and a WhatsApp verification service.</li>
+<li>The form pilot week is simulated. The ambassador pay estimate assumes how results spread across ambassadors.</li>
 </ul>
 <h1>Part 12: How to demo it in an interview</h1>
 <ol>
@@ -498,8 +603,9 @@ a { color: #3a37b5; text-decoration: none; }
 <li>Open <strong>Analytics</strong> and say: "The bottleneck is confirmation: 62% in the last 7 days versus a 95.8% baseline."</li>
 <li>Open the <strong>AI Analyst</strong> and ask the bottleneck question. It finds the WhatsApp change and proposes a task. Click <strong>Confirm</strong>.</li>
 <li>Open <strong>Tasks</strong> and show the new AI task.</li>
-<li>Open <strong>Experiments</strong> and say: "Referrals hit their scale rule; paid ads hit their stop rule."</li>
-<li>Switch to <strong>2025</strong> and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals."</li>
+<li>Open <strong>Experiments</strong> and say: "Referrals hit their scale rule; paid ads hit their stop rule; the short sign-up form hit its scale rule."</li>
+<li>Open <strong>Sign-up form (prototype)</strong> and show the old form versus the 2-step one-tap form. Then open <strong>Corridor Ambassadors</strong> and type 30 into the pay calculator.</li>
+<li>Switch to <strong>2025</strong> and say: "Here's the real data. Paid social cost ₹274 per attendee, versus ₹69 for referrals. And here's the root cause of the miss."</li>
 <li>Afterwards, click <strong>Reset demo</strong> under Data &amp; settings.</li>
 </ol>
 <p><strong>Links</strong></p>
