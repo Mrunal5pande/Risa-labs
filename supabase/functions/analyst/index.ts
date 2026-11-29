@@ -7,7 +7,7 @@ import { snapshot, evaluateExperiment, series, budgetScenario, ASSUMPTIONS, type
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
-const MODELS = [Deno.env.get('GEMINI_MODEL'), 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'].filter(Boolean) as string[]
+const MODELS = [Deno.env.get('GEMINI_MODEL'), 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter(Boolean) as string[]
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
 type World = { editions: Edition[]; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; tasks: Task[]; experiments: Experiment[]; owners: { id: string; name: string; role: string }[] }
@@ -323,7 +323,13 @@ Deno.serve(async req => {
     const b = await req.json()
     if (b.mode === 'execute') return json(await execute(b.action_id))
     if (b.mode === 'reject') { await db.from('ai_actions').update({ status: 'rejected' }).eq('id', b.action_id).eq('status', 'proposed'); return json({ ok: true }) }
-    if (b.mode === 'health') return json({ ok: true, has_key: !!Deno.env.get('GEMINI_API_KEY'), models: MODELS })
+    if (b.mode === 'health') {
+      const out: any = { ok: true, has_key: !!Deno.env.get('GEMINI_API_KEY'), models: MODELS }
+      if (b.ping) {
+        out.ping = await Promise.all(MODELS.map(async m => { const t = Date.now(); const r = await gemini(m, { contents: [{ role: 'user', parts: [{ text: 'Reply with the word ok.' }] }], tools: [{ functionDeclarations: TOOLS }] }, Deno.env.get('GEMINI_API_KEY') || ''); return { model: m, status: r.status, ms: Date.now() - t, err: r.ok ? undefined : r.body?.error?.message?.slice(0, 120) } }))
+      }
+      return json(out)
+    }
     if (b.mode === 'tool') { if (b.name === 'propose_action') return json({ error: 'propose_action is only available in chat' }, 400); const w = await loadWorld(); return json(await runTool(b.name, b.args || {}, { w, editionId: b.edition_id || 'MUM27', asOf: b.as_of || '2027-01-24', proposals: [] })) }
     return json(await chat(b))
   } catch (e) { return json({ error: String((e as Error).message || e) }, 500) }
