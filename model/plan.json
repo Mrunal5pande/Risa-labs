@@ -1,0 +1,334 @@
+{
+ "historical": {
+  "rows": [
+   {
+    "channel": "College Partnerships",
+    "budget": 31000,
+    "cpi": 62.0,
+    "people": 500,
+    "reg_rate": 0.9,
+    "regs": 450,
+    "show": 0.856,
+    "attendees": 385,
+    "cost_per_attendee": 81
+   },
+   {
+    "channel": "Student Referrals",
+    "budget": 19000,
+    "cpi": 46.3,
+    "people": 410,
+    "reg_rate": 0.854,
+    "regs": 350,
+    "show": 0.786,
+    "attendees": 275,
+    "cost_per_attendee": 69
+   },
+   {
+    "channel": "Campus Ambassadors",
+    "budget": 42000,
+    "cpi": 70.0,
+    "people": 600,
+    "reg_rate": 0.867,
+    "regs": 520,
+    "show": 0.75,
+    "attendees": 390,
+    "cost_per_attendee": 108
+   },
+   {
+    "channel": "Paid Social",
+    "budget": 93000,
+    "cpi": 96.9,
+    "people": 960,
+    "reg_rate": 0.708,
+    "regs": 680,
+    "show": 0.5,
+    "attendees": 340,
+    "cost_per_attendee": 274
+   },
+   {
+    "channel": "Creator Partners",
+    "budget": 59000,
+    "cpi": 120.4,
+    "people": 490,
+    "reg_rate": 0.714,
+    "regs": 350,
+    "show": 0.5,
+    "attendees": 175,
+    "cost_per_attendee": 337
+   },
+   {
+    "channel": "Organic Search",
+    "budget": 14000,
+    "cpi": 48.3,
+    "people": 290,
+    "reg_rate": 0.862,
+    "regs": 250,
+    "show": 0.78,
+    "attendees": 195,
+    "cost_per_attendee": 72
+   },
+   {
+    "channel": "Community Groups",
+    "budget": 16000,
+    "cpi": 64.0,
+    "people": 250,
+    "reg_rate": 0.8,
+    "regs": 200,
+    "show": 0.825,
+    "attendees": 165,
+    "cost_per_attendee": 97
+   }
+  ],
+  "total": {
+   "spend": 274000,
+   "people": 3500,
+   "regs": 2800,
+   "att": 2050
+  }
+ },
+ "base": {
+  "rows": [
+   {
+    "channel": "College Partnerships",
+    "budget": 80000,
+    "cpi": 78.6,
+    "people": 1018,
+    "reg_rate": 0.9,
+    "regs": 916,
+    "show": 0.9,
+    "attendees": 825,
+    "cost_per_attendee": 97
+   },
+   {
+    "channel": "Student Referrals",
+    "budget": 45000,
+    "cpi": 57.5,
+    "people": 783,
+    "reg_rate": 0.854,
+    "regs": 668,
+    "show": 0.846,
+    "attendees": 565,
+    "cost_per_attendee": 80
+   },
+   {
+    "channel": "Campus Ambassadors",
+    "budget": 50000,
+    "cpi": 73.1,
+    "people": 684,
+    "reg_rate": 0.867,
+    "regs": 593,
+    "show": 0.81,
+    "attendees": 480,
+    "cost_per_attendee": 104
+   },
+   {
+    "channel": "Paid Social",
+    "budget": 40000,
+    "cpi": 78.5,
+    "people": 510,
+    "reg_rate": 0.75,
+    "regs": 382,
+    "show": 0.66,
+    "attendees": 252,
+    "cost_per_attendee": 158
+   },
+   {
+    "channel": "Organic Search",
+    "budget": 15000,
+    "cpi": 49.1,
+    "people": 305,
+    "reg_rate": 0.862,
+    "regs": 263,
+    "show": 0.84,
+    "attendees": 221,
+    "cost_per_attendee": 68
+   },
+   {
+    "channel": "Community Groups",
+    "budget": 15000,
+    "cpi": 63.0,
+    "people": 238,
+    "reg_rate": 0.8,
+    "regs": 191,
+    "show": 0.885,
+    "attendees": 169,
+    "cost_per_attendee": 89
+   }
+  ],
+  "total": {
+   "spend": 245000,
+   "people": 3538,
+   "regs": 3013,
+   "att": 2662
+  },
+  "fixed": {
+   "Show-up Engine": 35000,
+   "Experiment reserve": 20000
+  },
+  "budget": 300000
+ },
+ "stretch": {
+  "rows": [
+   {
+    "channel": "College Partnerships",
+    "budget": 135000,
+    "cpi": 89.6,
+    "people": 1507,
+    "reg_rate": 0.9,
+    "regs": 1357,
+    "show": 0.9,
+    "attendees": 1221,
+    "cost_per_attendee": 111
+   },
+   {
+    "channel": "Student Referrals",
+    "budget": 80000,
+    "cpi": 66.4,
+    "people": 1205,
+    "reg_rate": 0.854,
+    "regs": 1029,
+    "show": 0.866,
+    "attendees": 891,
+    "cost_per_attendee": 90
+   },
+   {
+    "channel": "Campus Ambassadors",
+    "budget": 70000,
+    "cpi": 79.5,
+    "people": 880,
+    "reg_rate": 0.867,
+    "regs": 763,
+    "show": 0.83,
+    "attendees": 633,
+    "cost_per_attendee": 111
+   },
+   {
+    "channel": "Paid Social",
+    "budget": 50000,
+    "cpi": 83.0,
+    "people": 603,
+    "reg_rate": 0.75,
+    "regs": 452,
+    "show": 0.68,
+    "attendees": 307,
+    "cost_per_attendee": 163
+   },
+   {
+    "channel": "Organic Search",
+    "budget": 15000,
+    "cpi": 49.1,
+    "people": 305,
+    "reg_rate": 0.862,
+    "regs": 263,
+    "show": 0.86,
+    "attendees": 226,
+    "cost_per_attendee": 66
+   },
+   {
+    "channel": "Community Groups",
+    "budget": 15000,
+    "cpi": 63.0,
+    "people": 238,
+    "reg_rate": 0.8,
+    "regs": 191,
+    "show": 0.9,
+    "attendees": 171,
+    "cost_per_attendee": 87
+   }
+  ],
+  "total": {
+   "spend": 365000,
+   "people": 4739,
+   "regs": 4054,
+   "att": 3625
+  },
+  "fixed": {
+   "Show-up Engine": 45000,
+   "Experiment reserve": 0
+  },
+  "budget": 410000
+ },
+ "bets": [
+  {
+   "id": "B1",
+   "name": "College Partner Network",
+   "channel": "College Partnerships",
+   "budget": 80000,
+   "contrib": 825,
+   "confidence": 0.8,
+   "weeks_to_signal": 3,
+   "risk": "Council sign-up pace; exam calendars",
+   "decision": "Double down",
+   "att_per_10k": 103.1,
+   "score": 63.4
+  },
+  {
+   "id": "B2",
+   "name": "Show-up Engine",
+   "channel": "(all registrants)",
+   "budget": 35000,
+   "contrib": 167,
+   "confidence": 0.7,
+   "weeks_to_signal": 2,
+   "risk": "Message fatigue; WhatsApp template approval",
+   "decision": "Double down",
+   "att_per_10k": 47.7,
+   "score": 27.8
+  },
+  {
+   "id": "B3",
+   "name": "Squad Referrals (reward on attendance)",
+   "channel": "Student Referrals",
+   "budget": 45000,
+   "contrib": 565,
+   "confidence": 0.65,
+   "weeks_to_signal": 2,
+   "risk": "Reward abuse; loop k-factor below 0.3",
+   "decision": "Test first, then scale",
+   "att_per_10k": 125.6,
+   "score": 68.0
+  },
+  {
+   "id": "B4",
+   "name": "Corridor Ambassadors (pay per attendee)",
+   "channel": "Campus Ambassadors",
+   "budget": 50000,
+   "contrib": 480,
+   "confidence": 0.6,
+   "weeks_to_signal": 3,
+   "risk": "Ambassador churn; quality of leads",
+   "decision": "Fund at limited level",
+   "att_per_10k": 96.0,
+   "score": 44.3
+  },
+  {
+   "id": "B5",
+   "name": "Paid Social, retargeting only",
+   "channel": "Paid Social",
+   "budget": 40000,
+   "contrib": 252,
+   "confidence": 0.45,
+   "weeks_to_signal": 1,
+   "risk": "Show rate stays at 50%; audience too small",
+   "decision": "Limited, CPA-gated",
+   "att_per_10k": 63.0,
+   "score": 25.8
+  }
+ ],
+ "engine_contrib": 167,
+ "no_engine_total": 2495,
+ "rejected": [
+  {
+   "name": "Macro creator partnerships",
+   "why": "2025: Rs 337 per attendee, 50% show rate, 43 opt-outs; Rs 59k moved to colleges and referrals"
+  },
+  {
+   "name": "Broad paid prospecting",
+   "why": "2025: Rs 93k for 340 attendees (Rs 274 each); 117 of 229 opt-outs; only retargeting survives, under a cost guardrail"
+  },
+  {
+   "name": "Open, unregistered entry",
+   "why": "Removes the measurable funnel and creates crowd-safety risk (Mood Indigo 2025 cancelled pre-registrations after gate overcrowding)"
+  }
+ ]
+}

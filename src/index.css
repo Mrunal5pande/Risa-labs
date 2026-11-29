@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Restrained analytical palette: neutral ink scale, one indigo primary, three semantic colours used only for status. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink-50: #f7f7f8; --color-ink-100: #efeff1; --color-ink-200: #e2e2e6; --color-ink-300: #c9c9d0; --color-ink-400: #9b9ba6;
+  --color-ink-500: #6e6e7a; --color-ink-600: #55555f; --color-ink-700: #3f3f47; --color-ink-800: #27272c; --color-ink-900: #18181b;
+  --color-line: #e6e6ea;
+  --color-brand-50: #eef0fe; --color-brand-100: #e0e3fd; --color-brand-200: #c7ccfa; --color-brand-500: #5b5fe0; --color-brand-600: #4747d1;
+  --color-brand-700: #3a37b5; --color-brand-800: #302d92; --color-brand-900: #26246f;
+  --color-good-50: #ecfdf3; --color-good-200: #abefc6; --color-good-400: #47cd89; --color-good-600: #079455; --color-good-700: #067647;
+  --color-watch-50: #fffaeb; --color-watch-200: #fedf89; --color-watch-400: #fdb022; --color-watch-500: #f79009; --color-watch-700: #b54708;
+  --color-bad-50: #fef3f2; --color-bad-200: #fecdca; --color-bad-400: #f97066; --color-bad-600: #d92d20; --color-bad-700: #b42318;
+  --spacing-8.5: 2.125rem;
+}
+
+html { -webkit-font-smoothing: antialiased; }
+body { @apply bg-ink-50 text-ink-900 font-sans; font-feature-settings: "cv11", "ss01"; }
+.tnum { font-variant-numeric: tabular-nums; }
+table { font-variant-numeric: tabular-nums; }
+::selection { background: var(--color-brand-100); }
+.recharts-cartesian-axis-tick-value { font-size: 11px; fill: var(--color-ink-500); }
+.recharts-tooltip-wrapper { outline: none; }
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: var(--color-ink-200); border-radius: 3px; }
+.prose-ai p { margin: 0 0 0.6em; }
+.prose-ai p:last-child { margin-bottom: 0; }
+.prose-ai ul, .prose-ai ol { margin: 0.2em 0 0.7em 1.1em; }
+.prose-ai ul { list-style: disc; } .prose-ai ol { list-style: decimal; }
+.prose-ai li { margin: 0.15em 0; }
+.prose-ai strong { font-weight: 600; color: var(--color-ink-900); }
+.prose-ai table { width: 100%; border-collapse: collapse; margin: 0.4em 0 0.8em; font-size: 12px; }
+.prose-ai th, .prose-ai td { border-bottom: 1px solid var(--color-line); padding: 4px 6px; text-align: left; }
+.prose-ai th { color: var(--color-ink-500); font-weight: 500; }
+.prose-ai code { font-size: 11.5px; background: var(--color-ink-100); padding: 1px 4px; border-radius: 3px; }
+.prose-ai h3, .prose-ai h4 { font-weight: 600; margin: 0.6em 0 0.3em; font-size: 13px; }

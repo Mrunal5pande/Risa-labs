@@ -1,0 +1,299 @@
+/**
+ * Metric engine: the single source of truth for every number shown in the dashboard and used by the AI analyst.
+ * Pure TypeScript, no I/O. The same file is copied into the Supabase Edge Function (supabase/functions/analyst/metrics.ts).
+ *
+ * Fact grain: one row per campaign per day (funnel_daily). Flow fields are daily counts; *_d fields are net changes
+ * in registration state on that day (a registration moving interested -> confirmed adds -1 interested_d, +1 confirmed_d).
+ * Summing *_d up to a date gives the state "as of" that date without leaking later outcomes.
+ */
+
+export type Edition = {
+  id: string; name: string; city: string; kind: 'historical' | 'live';
+  campaign_start: string; registration_close: string; event_start: string; event_end: string;
+  demo_today: string | null; data_note: string;
+}
+export type Campaign = {
+  id: string; edition_id: string; name: string; channel: string; segment: string | null; objective: string | null;
+  bet_id: string | null; owner_id: string | null; status: 'planned' | 'active' | 'paused' | 'completed' | 'stopped';
+  budget_inr: number | null; target_people: number | null; target_regs: number | null; target_attendees: number | null;
+  expected_show_rate: number | null; start_date: string | null; end_date: string | null; notes: string | null;
+  is_system: boolean; origin: string; created_at?: string; updated_at?: string;
+}
+export type Fact = {
+  edition_id: string; campaign_id: string; day: string; impressions: number; clicks: number; reach: number; sessions: number;
+  reg_starts: number; spend_inr: number; new_people: number; new_regs: number; interested_d: number; confirmed_d: number;
+  cancelled_d: number; waitlisted_d: number; attendees: number; visits: number; opt_outs: number; intent_signals: number; origin: string;
+}
+export type Target = {
+  edition_id: string; version: string; scenario: 'goal' | 'base' | 'stretch'; effective_at: string;
+  attendee_goal: number; registration_goal: number; identified_goal: number; budget_inr: number;
+}
+export type Experiment = {
+  id: string; edition_id: string; campaign_id: string | null; bet_id: string | null; name: string; hypothesis: string;
+  metric: MetricKey; metric_label: string; direction: 'higher' | 'lower'; baseline: number | null;
+  scale_threshold: number; stop_threshold: number; min_sample: number; sample_metric: 'new_regs' | 'spend_inr';
+  leading_indicator: string | null; review_cadence: string | null; if_better: string | null; if_worse: string | null;
+  status: string; start_date: string | null; review_date: string | null; decision_note: string | null; origin: string;
+}
+export type Task = {
+  id: string; edition_id: string; campaign_id: string | null; title: string; description: string | null; owner_id: string | null;
+  priority: 'urgent' | 'high' | 'medium' | 'low'; status: 'todo' | 'in_progress' | 'blocked' | 'done'; due_date: string | null;
+  depends_on: string | null; notes: string | null; origin: string; ai_action_id: string | null; created_at: string; updated_at: string; completed_at: string | null;
+}
+export type MetricKey = 'pace_vs_plan' | 'confirmation_rate_7d' | 'cost_per_reg' | 'cost_per_projected_attendee'
+
+/** Assumptions, all labelled in the UI and README. */
+export const ASSUMPTIONS = {
+  /** Share of registrants who reach "confirmed" within 7 days, CampusFest 2025 (observed: 2,683 of 2,800). */
+  BASELINE_CONFIRMATION: 0.958,
+  /** Cumulative registration curve s(t) = t^k fitted to the 2025 weekly registration curve. */
+  CURVE_EXPONENT: 1.3,
+  /** Prior show rate for campaigns with no planned rate. Deliberately NOT taken from the 2025 outcome, so a mid-campaign
+   *  replay of 2025 does not leak the final result. (For reference, 2025 ended at 1,925 / 2,800 = 68.75%.) */
+  DEFAULT_SHOW_RATE: 0.70,
+  /** Unit-cost elasticity: doubling spend on a channel raises cost per identified person by 2^0.25 - 1 = 19%. */
+  SPEND_ELASTICITY: 0.25,
+}
+
+const NUMS = ['impressions', 'clicks', 'reach', 'sessions', 'reg_starts', 'spend_inr', 'new_people', 'new_regs', 'interested_d', 'confirmed_d', 'cancelled_d', 'waitlisted_d', 'attendees', 'visits', 'opt_outs', 'intent_signals'] as const
+type NumKey = typeof NUMS[number]
+export type Totals = Record<NumKey, number>
+const zero = (): Totals => Object.fromEntries(NUMS.map(k => [k, 0])) as Totals
+export const sum = (rows: Fact[]): Totals => {
+  const t = zero()
+  for (const r of rows) for (const k of NUMS) t[k] += Number(r[k]) || 0
+  return t
+}
+export const div = (a: number, b: number): number | null => (b > 0 ? a / b : null)
+
+export const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000)
+export const addDays = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10)
+
+/** Planned cumulative share of registrations reached by the end of `asOf`. */
+export function planShare(ed: Edition, asOf: string): number {
+  const N = dayDiff(ed.campaign_start, ed.registration_close) + 1
+  const t = Math.min(N, Math.max(0, dayDiff(ed.campaign_start, asOf) + 1))
+  return Math.pow(t / N, ASSUMPTIONS.CURVE_EXPONENT)
+}
+
+export type Filters = { campaignIds?: string[]; channels?: string[]; from?: string; statuses?: string[] }
+
+export type CampaignMetrics = {
+  campaign: Campaign; totals: Totals;
+  budgetUsed: number | null; regRate: number | null; ctr: number | null; confirmationRate: number | null; confirmation7d: number | null;
+  showRate: number | null; costPerPerson: number | null; costPerReg: number | null; costPerAttendee: number | null;
+  planToDateRegs: number | null; paceVsPlan: number | null; projectedRegs: number; projectedAttendees: number;
+  projectedIfConfirmationRestored: number; attendeesBoughtToDate: number; costPerProjectedAttendee: number | null; optOutRate: number | null; intentRate: number | null;
+  confirmedNow: number; pendingNow: number; health: 'good' | 'watch' | 'bad' | 'n/a'; healthReason: string;
+}
+
+export type Alert = { id: string; severity: 'critical' | 'warning' | 'info'; title: string; detail: string; campaignId?: string; metric?: string; value?: number }
+
+export type Snapshot = {
+  edition: Edition; asOf: string; phase: 'pre-campaign' | 'in-flight' | 'post-event';
+  daysElapsed: number; daysTotal: number; planShare: number;
+  totals: Totals; targets: { primary: Target | null; stretch: Target | null };
+  funnel: { key: string; label: string; value: number; rate: number | null; rateLabel: string }[];
+  campaigns: CampaignMetrics[]; projectedAttendees: number; actualAttendees: number;
+  gap: number | null; progress: number | null; budget: number | null; budgetUsed: number | null;
+  confirmation7d: number | null; confirmationPrev7d: number | null; alerts: Alert[];
+}
+
+function confirmationWindow(rows: Fact[], end: string, days: number) {
+  const from = addDays(end, -(days - 1))
+  const w = rows.filter(r => r.day >= from && r.day <= end)
+  const t = sum(w)
+  return div(t.confirmed_d + t.cancelled_d, t.new_regs)
+}
+
+export function snapshot(args: {
+  edition: Edition; campaigns: Campaign[]; facts: Fact[]; targets: Target[]; asOf: string; filters?: Filters
+}): Snapshot {
+  const { edition: ed, targets, asOf } = args
+  const f = args.filters || {}
+  const camps = args.campaigns.filter(c => c.edition_id === ed.id
+    && (!f.campaignIds?.length || f.campaignIds.includes(c.id))
+    && (!f.channels?.length || f.channels.includes(c.channel))
+    && (!f.statuses?.length || f.statuses.includes(c.status)))
+  const ids = new Set(camps.map(c => c.id))
+  const from = f.from || ed.campaign_start
+  const rows = args.facts.filter(r => r.edition_id === ed.id && ids.has(r.campaign_id) && r.day <= asOf && r.day >= from)
+  const totals = sum(rows)
+  const share = planShare(ed, asOf)
+  const eventDone = asOf >= ed.event_end
+  const eventStarted = asOf >= ed.event_start
+  const phase: Snapshot['phase'] = asOf < ed.campaign_start ? 'pre-campaign' : eventStarted ? 'post-event' : 'in-flight'
+  const B = ASSUMPTIONS.BASELINE_CONFIRMATION
+
+  const cm: CampaignMetrics[] = camps.map(c => {
+    const cr = rows.filter(r => r.campaign_id === c.id)
+    const t = sum(cr)
+    const budget = c.budget_inr
+    const show = c.expected_show_rate ?? ASSUMPTIONS.DEFAULT_SHOW_RATE
+    const confTD = div(t.confirmed_d + t.cancelled_d, t.new_regs)
+    const conf7 = confirmationWindow(cr, asOf, 7)
+    const planToDate = c.target_regs ? c.target_regs * share : null
+    const pace = planToDate && planToDate > 0 ? t.new_regs / planToDate : null
+    // Projection of final registrations: pace-based when there is a plan, curve-based otherwise.
+    let projRegs = t.new_regs
+    if (!eventStarted && share > 0.05) projRegs = t.new_regs / share
+    if (!eventStarted && share <= 0.05 && c.target_regs) projRegs = c.target_regs
+    const qTD = Math.min(1, (confTD ?? B) / B)
+    const q7 = Math.min(1, (conf7 ?? confTD ?? B) / B)
+    const future = Math.max(0, projRegs - t.new_regs)
+    let projAtt: number
+    if (c.is_system) projAtt = eventStarted ? t.attendees : (c.target_attendees || 0)
+    else if (eventStarted) projAtt = t.attendees
+    else projAtt = (t.new_regs * qTD + future * q7) * show
+    const restored = (c.is_system || eventStarted) ? projAtt : (t.new_regs * qTD + future * 1) * show
+    const bought = eventStarted ? t.attendees : t.new_regs * qTD * show
+    const cpa = div(t.spend_inr, bought)
+    const m: CampaignMetrics = {
+      campaign: c, totals: t,
+      budgetUsed: budget ? t.spend_inr / budget : null,
+      regRate: div(t.new_regs, t.new_people), ctr: div(t.clicks, t.impressions),
+      confirmationRate: confTD, confirmation7d: conf7,
+      showRate: eventStarted ? div(t.attendees, t.new_regs) : null,
+      costPerPerson: div(t.spend_inr, t.new_people), costPerReg: div(t.spend_inr, t.new_regs),
+      costPerAttendee: eventStarted ? div(t.spend_inr, t.attendees) : null,
+      planToDateRegs: planToDate, paceVsPlan: pace, projectedRegs: projRegs, projectedAttendees: projAtt, projectedIfConfirmationRestored: restored,
+      attendeesBoughtToDate: bought, costPerProjectedAttendee: cpa,
+      optOutRate: div(t.opt_outs, t.new_people), intentRate: div(t.intent_signals, t.new_people),
+      confirmedNow: t.confirmed_d, pendingNow: t.interested_d + t.waitlisted_d, health: 'n/a', healthReason: ''
+    }
+    return m
+  })
+
+  // Health: relative economics within the edition + pace vs plan
+  const econ = cm.filter(m => !m.campaign.is_system && m.totals.spend_inr > 0 && m.costPerProjectedAttendee)
+  const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0 }
+  const med = median(econ.map(m => m.costPerProjectedAttendee!))
+  for (const m of cm) {
+    if (m.campaign.is_system || (m.totals.new_regs === 0 && m.totals.spend_inr === 0)) continue
+    const reasons: string[] = []; let level: CampaignMetrics['health'] = 'good'
+    const cpa = m.costPerProjectedAttendee
+    if (cpa && med && cpa > med * 1.75) { level = 'bad'; reasons.push(`cost per attendee ${Math.round(cpa)} vs median ${Math.round(med)}`) }
+    else if (cpa && med && cpa > med * 1.25) { level = 'watch'; reasons.push(`cost per attendee ${Math.round(cpa)} vs median ${Math.round(med)}`) }
+    if (m.paceVsPlan !== null && phase === 'in-flight') {
+      if (m.paceVsPlan < 0.8) { level = 'bad'; reasons.push(`registrations at ${Math.round(m.paceVsPlan * 100)}% of plan`) }
+      else if (m.paceVsPlan < 0.95 && level === 'good') { level = 'watch'; reasons.push(`registrations at ${Math.round(m.paceVsPlan * 100)}% of plan`) }
+    }
+    if (m.totals.new_regs === 0 && m.totals.spend_inr > 0 && m.campaign.channel === 'lifecycle') { level = 'n/a' }
+    m.health = level; m.healthReason = reasons.join('; ') || 'within plan and edition median economics'
+  }
+
+  // Targets in force as of the date
+  const edT = targets.filter(t => t.edition_id === ed.id && t.effective_at.slice(0, 10) <= asOf)
+    .sort((a, b) => a.effective_at.localeCompare(b.effective_at))
+  const primary = ed.kind === 'live' ? edT.filter(t => t.scenario === 'base').pop() || null : edT.filter(t => t.scenario === 'goal').pop() || null
+  const stretch = edT.filter(t => t.scenario === 'stretch').pop() || null
+
+  const actual = totals.attendees
+  const projected = cm.reduce((a, m) => a + m.projectedAttendees, 0)
+  const outcome = eventStarted ? actual : projected
+  const goal = primary?.attendee_goal ?? null
+  const allRows = args.facts.filter(r => r.edition_id === ed.id && ids.has(r.campaign_id) && r.day <= asOf)
+  const conf7 = confirmationWindow(allRows, asOf, 7)
+  const confPrev = confirmationWindow(allRows, addDays(asOf, -7), 7)
+
+  const stateConfirmed = totals.confirmed_d
+  const funnel = [
+    { key: 'impressions', label: 'Impressions', value: totals.impressions, rate: null as number | null, rateLabel: '' },
+    { key: 'clicks', label: 'Clicks', value: totals.clicks, rate: div(totals.clicks, totals.impressions), rateLabel: 'CTR' },
+    { key: 'new_people', label: 'Identified people', value: totals.new_people, rate: div(totals.new_people, totals.clicks), rateLabel: 'per click' },
+    { key: 'new_regs', label: 'Registrations', value: totals.new_regs, rate: div(totals.new_regs, totals.new_people), rateLabel: 'of identified' },
+    { key: 'confirmed', label: eventStarted ? 'Confirmed at event' : 'Confirmed now', value: stateConfirmed, rate: div(stateConfirmed, totals.new_regs), rateLabel: 'of registered' },
+    eventStarted
+      ? { key: 'attendees', label: 'Attended (verified, unique)', value: actual, rate: div(actual, totals.new_regs), rateLabel: 'per registration (walk-ins in numerator)' }
+      : { key: 'projected', label: 'Projected attendees', value: Math.round(projected), rate: div(projected, totals.new_regs), rateLabel: 'per registration (projection)' },
+  ]
+
+  const budget = primary?.budget_inr ?? null
+  const snap: Snapshot = {
+    edition: ed, asOf, phase, daysElapsed: Math.max(0, dayDiff(ed.campaign_start, asOf) + 1), daysTotal: dayDiff(ed.campaign_start, ed.registration_close) + 1,
+    planShare: share, totals, targets: { primary, stretch }, funnel, campaigns: cm,
+    projectedAttendees: Math.round(outcome), actualAttendees: actual,
+    gap: goal !== null ? goal - Math.round(outcome) : null, progress: goal ? outcome / goal : null,
+    budget, budgetUsed: budget ? totals.spend_inr / budget : null,
+    confirmation7d: conf7, confirmationPrev7d: confPrev, alerts: []
+  }
+  snap.alerts = alerts(snap, eventDone)
+  return snap
+}
+
+function alerts(s: Snapshot, eventDone: boolean): Alert[] {
+  const out: Alert[] = []
+  const pct = (x: number) => `${Math.round(x * 100)}%`
+  const goal = s.targets.primary?.attendee_goal
+  if (goal && s.phase === 'in-flight') {
+    const p = s.projectedAttendees / goal
+    if (p < 0.9) out.push({ id: 'pace', severity: 'critical', title: `Projected ${s.projectedAttendees.toLocaleString('en-IN')} attendees vs goal ${goal.toLocaleString('en-IN')}`, detail: `Projection is ${pct(p)} of the ${s.targets.primary!.version.toLowerCase()} goal. Gap: ${(goal - s.projectedAttendees).toLocaleString('en-IN')}.`, metric: 'projected_attendees', value: s.projectedAttendees })
+    else if (p < 1) out.push({ id: 'pace', severity: 'warning', title: `Projection ${pct(p)} of goal`, detail: `Gap of ${(goal - s.projectedAttendees).toLocaleString('en-IN')} attendees.`, metric: 'projected_attendees', value: s.projectedAttendees })
+  }
+  if (s.phase === 'post-event' && goal && eventDone) {
+    out.push({ id: 'result', severity: s.actualAttendees >= goal ? 'info' : 'warning', title: `Final: ${s.actualAttendees.toLocaleString('en-IN')} verified unique attendees vs goal ${goal.toLocaleString('en-IN')}`, detail: `${pct(s.actualAttendees / goal)} of goal.`, metric: 'attendees', value: s.actualAttendees })
+  }
+  if (s.confirmation7d !== null && s.confirmationPrev7d !== null && s.phase === 'in-flight' && s.confirmationPrev7d - s.confirmation7d > 0.08) {
+    out.push({ id: 'confirm', severity: 'critical', title: `Confirmation rate fell to ${pct(s.confirmation7d)} (prior 7 days ${pct(s.confirmationPrev7d)})`, detail: 'Drop appears across channels at the same time, which points to a shared step (confirmation flow) rather than a channel problem.', metric: 'confirmation_rate_7d', value: s.confirmation7d })
+  }
+  if (s.budgetUsed !== null && s.phase === 'in-flight') {
+    const timeShare = s.daysElapsed / s.daysTotal
+    if (s.budgetUsed - timeShare > 0.15) out.push({ id: 'burn', severity: 'warning', title: `Budget ${pct(s.budgetUsed)} spent at ${pct(timeShare)} of campaign time`, detail: 'Spend is ahead of the calendar.' })
+  }
+  for (const m of s.campaigns) {
+    if (m.health === 'bad') out.push({ id: 'h-' + m.campaign.id, severity: 'warning', title: `${m.campaign.name}: ${m.healthReason}`, detail: m.campaign.objective || '', campaignId: m.campaign.id })
+    if (m.budgetUsed !== null && m.budgetUsed > 1) out.push({ id: 'ob-' + m.campaign.id, severity: 'critical', title: `${m.campaign.name} is over budget (${pct(m.budgetUsed)})`, detail: '', campaignId: m.campaign.id })
+    if (m.optOutRate !== null && m.optOutRate > 0.08 && m.totals.new_people >= 50) out.push({ id: 'oo-' + m.campaign.id, severity: 'warning', title: `${m.campaign.name}: opt-out rate ${pct(m.optOutRate)}`, detail: 'High opt-outs predict weak attendance and burn the audience.', campaignId: m.campaign.id })
+  }
+  const order = { critical: 0, warning: 1, info: 2 }
+  return out.sort((a, b) => order[a.severity] - order[b.severity])
+}
+
+export type ExperimentEval = { exp: Experiment; value: number | null; sample: number; verdict: 'insufficient data' | 'scale' | 'hold' | 'stop'; explanation: string }
+
+export function evaluateExperiment(exp: Experiment, s: Snapshot): ExperimentEval {
+  const m = s.campaigns.find(c => c.campaign.id === exp.campaign_id)
+  let value: number | null = null
+  let sample = 0
+  if (exp.metric === 'confirmation_rate_7d') { value = s.confirmation7d; sample = sumWindowRegs(s) }
+  else if (m) {
+    sample = exp.sample_metric === 'spend_inr' ? m.totals.spend_inr : m.totals.new_regs
+    value = exp.metric === 'pace_vs_plan' ? m.paceVsPlan : exp.metric === 'cost_per_reg' ? m.costPerReg : m.costPerProjectedAttendee
+  }
+  if (value === null || sample < exp.min_sample) return { exp, value, sample, verdict: 'insufficient data', explanation: `Needs ${exp.min_sample.toLocaleString('en-IN')} ${exp.sample_metric === 'spend_inr' ? 'rupees spent' : 'registrations'}; has ${sample.toLocaleString('en-IN')}.` }
+  const better = exp.direction === 'higher' ? value >= exp.scale_threshold : value <= exp.scale_threshold
+  const worse = exp.direction === 'higher' ? value < exp.stop_threshold : value > exp.stop_threshold
+  const verdict = better ? 'scale' : worse ? 'stop' : 'hold'
+  const cmp = exp.direction === 'higher' ? ['≥', '<'] : ['≤', '>']
+  return { exp, value, sample, verdict, explanation: `Scale if ${cmp[0]} ${exp.scale_threshold}, stop if ${cmp[1]} ${exp.stop_threshold}.` }
+}
+function sumWindowRegs(s: Snapshot) { return s.campaigns.reduce((a, m) => a + m.totals.new_regs, 0) }
+
+/** Time series for charts: daily rows aggregated by day or ISO week (Monday). */
+export function series(facts: Fact[], ed: Edition, campaignIds: Set<string>, asOf: string, grain: 'day' | 'week', from?: string) {
+  const start = from || ed.campaign_start
+  const byKey = new Map<string, Totals>()
+  for (const r of facts) {
+    if (r.edition_id !== ed.id || !campaignIds.has(r.campaign_id) || r.day > asOf || r.day < start) continue
+    let k = r.day
+    if (grain === 'week') { const d = new Date(r.day + 'T00:00:00Z'); const wd = (d.getUTCDay() + 6) % 7; k = addDays(r.day, -wd) }
+    const t = byKey.get(k) || zero()
+    for (const n of NUMS) t[n] += Number(r[n]) || 0
+    byKey.set(k, t)
+  }
+  return [...byKey.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, t]) => ({ key: k, ...t }))
+}
+
+/** Scenario model used by the AI and the planner: extra budget on a channel at rising unit cost (elasticity 0.25). */
+export function budgetScenario(m: CampaignMetrics, extraBudget: number, s: Snapshot) {
+  const spent = m.totals.spend_inr
+  if (spent <= 0 || m.totals.new_people <= 0) return null
+  const cpp = spent / m.totals.new_people
+  const base = Math.max(m.campaign.budget_inr || spent, spent)
+  const newCpp = cpp * Math.pow((base + extraBudget) / base, ASSUMPTIONS.SPEND_ELASTICITY)
+  const people = extraBudget / newCpp
+  const regs = people * (m.regRate ?? 0)
+  const q = Math.min(1, (m.confirmation7d ?? m.confirmationRate ?? ASSUMPTIONS.BASELINE_CONFIRMATION) / ASSUMPTIONS.BASELINE_CONFIRMATION)
+  const att = regs * q * (m.campaign.expected_show_rate ?? ASSUMPTIONS.DEFAULT_SHOW_RATE)
+  return { extraBudget, costPerPersonNow: cpp, costPerPersonAtScale: newCpp, people, regs, attendees: att, costPerAttendee: extraBudget / Math.max(att, 1e-9), timeShareLeft: 1 - s.planShare }
+}
